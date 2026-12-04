@@ -3,14 +3,13 @@ import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useState, useEffect, useContext } from "react";
 import {
   Button,
-  Pagination,
-  Table,
   Badge,
   Modal,
   Breadcrumb,
   Tooltip,
   ToggleSwitch,
 } from "flowbite-react";
+import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
 import { HiOutlineEye, HiOutlinePlus, HiHome } from "react-icons/hi";
 import Image from "next/image";
 import Link from "next/link";
@@ -209,8 +208,8 @@ const AgentLists = () => {
           </Button>
         </Link>
       </div>
-      <div className="py-4 overflow-x-auto">
-        <Table>
+      <div className="py-4">
+        <Table label="Agents">
           <Table.Head>
             <Table.HeadCell onClick={() => handleSort("id")}>
               {getSortIcon("id")} SN
@@ -338,7 +337,7 @@ const AgentLists = () => {
               <h2 className="modal-title ml-4">Details</h2>
               <hr className="mt-4" />
               <div>
-                <Table className="table">
+                <Table label="Agent details">
                   <Table.Body>
                     <Table.Row>
                       <Table.Cell>

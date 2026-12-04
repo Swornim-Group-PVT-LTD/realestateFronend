@@ -206,7 +206,7 @@ const UpdateCarouselImage = ({ params }) => {
               )}
             </div>
             {editMode ? (
-              <form className="mr-4 ml-4  pb-4">
+              <form className="admin-editor">
                 <div className="flex flex-col gap-y-8">
                   <div>
                     <Label htmlFor="file-upload-helper-text" className="mt-2">
