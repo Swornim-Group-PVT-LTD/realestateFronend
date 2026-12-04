@@ -28,8 +28,7 @@ const SubCategoryModal = ({ subchildRef }) => {
   const [categoryList, setCategoryList] = useState([]);
 
   useEffect(() => {
-    fetchData();
-    fetchSubCategoryData()
+    fetchSubCategoryData();
   }, []);
 
   const fetchData = async () => {
@@ -144,19 +143,18 @@ const SubCategoryModal = ({ subchildRef }) => {
   return (
     <div>
       <div>
-        <Button
-          className="text-cyan-600 text-white shadow-sm"
-          onClick={() => setOpenModal(true)}
-        >
-          <HiOutlinePlus />
-          &nbsp; Add Sub-Category
-        </Button>
+        <button className="primary-action" type="button" onClick={() => {
+          fetchData();
+          setOpenModal(true);
+        }}>
+          <HiOutlinePlus aria-hidden="true" /> Add subcategory
+        </button>
         <Modal show={openModal} size="md" onClose={onCloseModal} popup>
           <Modal.Header />
           <Modal.Body>
             <div className="space-y-6">
               <h3 className="text-xl font-medium text-gray-900 dark:text-white">
-                Add Sub category
+                Add subcategory
               </h3>
               <form onSubmit={handleSubmit}>
                 <div className="max-w-md mt-3">
