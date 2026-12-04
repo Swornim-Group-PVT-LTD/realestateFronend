@@ -8,7 +8,6 @@ import Sidebar from "../ui-component/dashboard/sidebar/sidebar";
 import { SearchProvider } from "./SearchContext";
 
 const pageTitles = {
-  products: "Add property",
   productList: "Property listings",
   updataProduct: "Edit property",
   category: "Categories",
