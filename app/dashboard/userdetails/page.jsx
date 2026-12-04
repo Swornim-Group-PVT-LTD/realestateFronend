@@ -2,7 +2,9 @@
 import Link from "next/link";
 import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useEffect, useState, useContext } from "react";
-import { Table, Pagination, Spinner } from "flowbite-react";
+import { Spinner
+} from "flowbite-react";
+import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
 import BASE_URL from "../../urlConfig/urlConfig";
 import { SearchContext } from "../SearchContext";
 
@@ -105,8 +107,8 @@ const UserDetailsPage = () => {
   return (
     <div className="container">
       <Link href="/dashboard/userdetails/create">Create an account</Link>
-      <div className="py-4 overflow-x-auto">
-        <Table>
+      <div className="py-4">
+        <Table label="Registered users">
           <Table.Head>
             <Table.HeadCell onClick={() => handleSort("id")}>
               {getSortIcon("id")} SN

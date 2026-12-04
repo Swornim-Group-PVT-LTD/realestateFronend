@@ -3,13 +3,12 @@ import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useState, useEffect, useContext } from "react";
 import {
   Button,
-  Pagination,
-  Table,
   Badge,
   Spinner,
   Breadcrumb,
   Tooltip,
 } from "flowbite-react";
+import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
 import { HiOutlineEye, HiOutlinePlus, HiHome } from "react-icons/hi";
 import Link from "next/link";
 import BASE_URL from "../../../urlConfig/urlConfig";
@@ -163,8 +162,8 @@ const ProductLists = () => {
         </Link>
       </div>
 
-      <div className="py-4 overflow-x-auto">
-        <Table className="text-xs">
+      <div className="py-4">
+        <Table label="Property listings">
           <Table.Head>
             <Table.HeadCell onClick={() => handleSort("id")}>
               {getSortIcon("id")} SN

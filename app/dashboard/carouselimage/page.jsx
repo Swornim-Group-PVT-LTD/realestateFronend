@@ -137,7 +137,7 @@ const CarouselImage = () => {
           <h1 className="text-base font-semibold leading-7 ml-4 mt-4 text-cyan-600">
             Add Information
           </h1>
-          <form className="mr-4 ml-4 pt-4 pb-4" onSubmit={handleSubmit}>
+          <form className="admin-editor" onSubmit={handleSubmit}>
             {formData.map((item, index) => (
               <Card className="max-w-auto mt-4" key={index}>
                 <div className="sm:col-span-full mt-2">

@@ -234,25 +234,162 @@ button:enabled, select:enabled { cursor: pointer; }
   margin-top: 0;
   background: transparent;
 }
-.workspace-main table {
-  background: white;
+.workspace-main .overflow-x-auto { max-width: 100%; }
+.workspace-main .text-white:is(h1, h2, h3, label, summary) { color: var(--ink); }
+
+.admin-editor {
+  container-type: inline-size;
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 28px);
+}
+.admin-editor-grid { margin-top: 16px; }
+.admin-editor :is(h2, h3) {
+  font-weight: 740;
   color: var(--ink);
+}
+@container (min-width: 640px) and (max-width: 760px) {
+  .admin-editor-grid > [class~="sm:col-span-2"] { grid-column: span 3 / span 3; }
+}
+@container (max-width: 540px) {
+  .admin-editor-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-editor-grid > * { grid-column: 1 / -1; min-width: 0; }
+}
+
+:is(.admin-editor, .workspace-main .content-surface, [data-testid="modal-overlay"]) label {
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 650;
+}
+:is(.admin-editor, .workspace-main .content-surface, [data-testid="modal-overlay"])
+  :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="button"], [type="submit"], [type="reset"]) {
+  min-height: 43px;
+  max-width: 100%;
+  border: 1px solid #ccdcd6;
+  border-radius: 9px;
+  background-color: #f8fbfa;
+  color: var(--ink);
+  font-size: .9rem;
+}
+:is(.admin-editor, .workspace-main .content-surface, [data-testid="modal-overlay"])
+  :is(input, textarea, select):focus-visible {
+  outline: 2px solid #188371;
+  outline-offset: 1px;
+  box-shadow: none;
+}
+:is(.admin-editor, .workspace-main .content-surface, [data-testid="modal-overlay"])
+  :is(input[readonly], textarea[readonly], input:disabled, textarea:disabled, select:disabled) {
+  background-color: #edf3f0;
+  color: var(--muted);
+}
+:is(.admin-editor, .workspace-main .content-surface, [data-testid="modal-overlay"]) textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+:is(.admin-editor, .workspace-main .content-surface, [data-testid="modal-overlay"]) input[type="file"] {
+  padding: 0;
+}
+:is(.admin-editor, .workspace-main .content-surface, [data-testid="modal-overlay"])
+  input[type="file"]::file-selector-button {
+  min-height: 41px;
+  margin-inline-end: 12px;
+  padding: 8px 12px;
+  border: 0;
+  background: #e2f1eb;
+  color: var(--green);
+  font-weight: 700;
+  cursor: pointer;
+}
+:is(.workspace-main, [data-testid="modal-overlay"]) [role="switch"][aria-checked="true"]
+  [data-testid="flowbite-toggleswitch-toggle"] {
+  background: var(--green);
+}
+[data-testid="modal-overlay"] [role="dialog"] > div {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+}
+:is(.admin-editor, [data-testid="modal-overlay"]) button[type="submit"]:not(:disabled) {
+  background: var(--amber);
+  color: var(--ink);
+}
+:is(.admin-editor, [data-testid="modal-overlay"]) button[type="submit"]:hover:not(:disabled) {
+  background: #edaf3c;
+}
+
+.admin-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.admin-table-scroll table {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+  font-size: .86rem;
   font-variant-numeric: tabular-nums;
 }
-.workspace-main .overflow-x-auto { max-width: 100%; }
-.workspace-main table thead th {
-  background: #ebf3f0;
+.admin-table-scroll thead th {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--line);
+  background: #e9f3ef;
   color: var(--ink);
   text-transform: none;
   font-size: .82rem;
+  font-weight: 730;
+  white-space: nowrap;
 }
-.workspace-main table td { border-top: 1px solid #ecf1ef; }
-.workspace-main table tbody tr:hover { background: #f5faf8; }
-.workspace-main .text-white:is(h1, h2, h3, label, summary) { color: var(--ink); }
-.workspace-main :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"]) {
-  border-color: #ccdcd6;
-  border-radius: 9px;
+.admin-table-scroll tbody td {
+  padding: 13px 15px;
+  border: 0;
+  border-bottom: 1px solid #e6eeeb;
+  vertical-align: middle;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
+.admin-table-scroll tbody tr { background: var(--surface); }
+.admin-table-scroll tbody tr:nth-child(even) { background: #f8faf9; }
+.admin-table-scroll tbody tr:hover { background: #edf6f2; }
+.admin-table-scroll tbody tr:last-child td { border-bottom: 0; }
+.admin-table-scroll tbody td[colspan] { padding-block: 24px; color: var(--muted); text-align: center; }
+.admin-table-scroll tbody td img { border-radius: 7px; }
+.admin-table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-align: start;
+}
+.admin-table-sort svg { color: var(--muted); font-size: 1rem; }
+.admin-table-sort:hover { color: var(--green); text-decoration: underline; }
+
+.admin-pagination ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.admin-pagination ul li :is(button, a) {
+  min-width: 34px;
+  min-height: 34px;
+  padding-inline: 9px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.admin-pagination li[aria-current="page"] button {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+.admin-pagination button:hover:not(:disabled) { border-color: var(--green); }
+.admin-pagination button:disabled { opacity: .55; }
+
 .workspace-main :is(button, a).bg-cyan-600,
 .workspace-main button.bg-cyan-700 { background: var(--green); }
 .workspace-main :is(button, a).bg-cyan-600:hover,

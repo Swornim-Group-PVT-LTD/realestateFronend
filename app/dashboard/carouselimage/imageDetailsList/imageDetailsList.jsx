@@ -8,8 +8,6 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Table,
-  Pagination,
   Badge,
   Modal,
   Button,
@@ -17,6 +15,7 @@ import {
   Tooltip,
   ToggleSwitch,
 } from "flowbite-react";
+import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
 import { ToastContainer, toast } from "react-toastify";
 import { HiOutlineEye } from "react-icons/hi";
 import "react-toastify/dist/ReactToastify.css";
@@ -214,9 +213,9 @@ const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
     <div className="">
       <div className="container">
         <div>
-          <div className="-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto">
-            <div className="content-surface inline-block min-w-full overflow-hidden">
-              <Table>
+          <div className="py-4">
+            <div className="min-w-0">
+              <Table label="Carousel images">
                 <Table.Head>
                   <Table.HeadCell onClick={() => handleSort("id")}>
                     {getSortIcon("id")} SN

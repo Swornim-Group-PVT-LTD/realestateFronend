@@ -1,6 +1,8 @@
 "use client";
 import React, { useState, useContext } from "react";
-import { Button, Pagination, Table, Badge, Breadcrumb } from "flowbite-react";
+import { Button, Badge, Breadcrumb
+} from "flowbite-react";
+import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
 import Link from "next/link";
 import { HiHome } from "react-icons/hi";
 import { SearchContext } from "../SearchContext";
@@ -261,8 +263,8 @@ const OrderList = () => {
         </Breadcrumb.Item>
         <Breadcrumb.Item>Order Details</Breadcrumb.Item>
       </Breadcrumb>
-      <div className="py-4 overflow-x-auto">
-        <Table>
+      <div className="py-4">
+        <Table label="Orders">
           <Table.Head>
             <Table.HeadCell onClick={() => handleSort("id")}>
               {getSortIcon("id")} ID

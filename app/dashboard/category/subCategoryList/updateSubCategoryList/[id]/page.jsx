@@ -182,7 +182,7 @@ const UpdateSubCategory = ({ params }) => {
         </div>
 
         {editModeCode ? (
-          <form className="mr-4 ml-4  pb-4" onSubmit={handleSubmit}>
+          <form className="admin-editor" onSubmit={handleSubmit}>
             <div>
               <Label>Category Image Preview</Label>
               <div className="mr-5  ml-4 mt-5">
