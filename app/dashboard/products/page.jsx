@@ -1,5 +1,6 @@
 // components/ProductPage.js
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useState, useEffect, useRef, forwardRef } from "react";
 import {
   FileInput,
@@ -71,7 +72,7 @@ const ProductPage = () => {
   const fetchProductData = async () => {
     console.log("start");
     try {
-      const response = await fetch(`${BASE_URL}/Product/ProductList`);
+      const response = await apiFetch(`${BASE_URL}/Product/ProductList`);
       if (response.ok) {
         const data = await response.json();
         console.log(data);
@@ -101,7 +102,7 @@ const ProductPage = () => {
 
   const fetchCategoryData = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/MenuCategory/CategoryList`);
+      const response = await apiFetch(`${BASE_URL}/MenuCategory/CategoryList`);
       if (response.ok) {
         const data = await response.json();
         setCategoryList(data);
@@ -115,7 +116,7 @@ const ProductPage = () => {
 
   const fetchSubCategoryData = async () => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${BASE_URL}/MenuSubCategory/SubCategoryList`,
       );
       if (response.ok) {
@@ -132,7 +133,7 @@ const ProductPage = () => {
   // check if product code already exists
   const checkProductCodeExists = async (inputscode) => {
     try {
-      const response = await fetch(`${BASE_URL}/Product/ProductList`);
+      const response = await apiFetch(`${BASE_URL}/Product/ProductList`);
       const data = await response.json();
       return data.some((item) => item.productCode === inputscode);
     } catch (error) {
@@ -208,7 +209,7 @@ const ProductPage = () => {
 
       formDataToSubmit.append("ThumbnailImg", formData.ThumbnailImg);
 
-      const response = await fetch(`${BASE_URL}/Product/CreateProduct`, {
+      const response = await apiFetch(`${BASE_URL}/Product/CreateProduct`, {
         method: "POST",
         body: formDataToSubmit,
       });

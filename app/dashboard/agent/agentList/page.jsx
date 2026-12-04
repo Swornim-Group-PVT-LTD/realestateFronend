@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useState, useEffect, useContext } from "react";
 import {
   Button,
@@ -37,7 +38,7 @@ const AgentLists = () => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/Agent/AgentsList`);
+      const response = await apiFetch(`${BASE_URL}/Agent/AgentsList`);
       if (response.ok) {
         const data = await response.json();
         console.log(data);
@@ -137,7 +138,7 @@ const AgentLists = () => {
 
   const confirmStatusChange = async () => {
     try {
-      const detailsResponse = await fetch(
+      const detailsResponse = await apiFetch(
         `${BASE_URL}/Agent/UpdateAgents?id=${agentId}`
       );
       if (!detailsResponse.ok) {
@@ -168,7 +169,7 @@ const AgentLists = () => {
         formData.append("ImgFile", AgentDetails.agentImgPath);
       }
 
-      const updateResponse = await fetch(`${BASE_URL}/Agent/UpdateAgents`, {
+      const updateResponse = await apiFetch(`${BASE_URL}/Agent/UpdateAgents`, {
         method: "POST",
         body: formData,
       });

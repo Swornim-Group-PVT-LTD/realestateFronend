@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import {
   Button,
   Modal,
@@ -27,7 +28,7 @@ const AddCategory = ({ childRef }) => {
 
   const fetchCategoryData = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/MenuCategory/CategoryList`);
+      const response = await apiFetch(`${BASE_URL}/MenuCategory/CategoryList`);
       if (response.ok) {
         const data = await response.json();
 
@@ -81,7 +82,7 @@ const AddCategory = ({ childRef }) => {
     });
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${BASE_URL}/MenuCategory/CreateMenuCategory`,
         {
           method: "POST",

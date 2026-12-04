@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, {
   useState,
   useEffect,
@@ -90,7 +91,7 @@ const SubCategoryList = forwardRef(({}, ref) => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${BASE_URL}/MenuSubCategory/SubCategoryList`
       );
       if (response.ok) {
@@ -147,7 +148,7 @@ const SubCategoryList = forwardRef(({}, ref) => {
     setIsLoading(true);
 
     try {
-      const detailsResponse = await fetch(
+      const detailsResponse = await apiFetch(
         `${BASE_URL}/MenuSubCategory/UpdateSubMenuCategory?id=${currentSubCategoryId}`
       );
       if (!detailsResponse.ok) {
@@ -169,7 +170,7 @@ const SubCategoryList = forwardRef(({}, ref) => {
         formData.append("ThumbnailImgFile", categoryDetails.thumbnailImagePath);
       }
 
-      const updateResponse = await fetch(
+      const updateResponse = await apiFetch(
         `${BASE_URL}/MenuSubCategory/UpdateSubCategory`,
         {
           method: "POST",

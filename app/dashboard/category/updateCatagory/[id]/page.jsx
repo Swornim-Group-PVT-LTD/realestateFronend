@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -39,7 +40,7 @@ const UpdateCategory = ({ params }) => {
 
   const fetchData = useCallback(async () => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${BASE_URL}/MenuCategory/UpdateMenuCategory?id=${id}`
       );
       if (response.ok) {
@@ -99,7 +100,7 @@ const UpdateCategory = ({ params }) => {
     });
 
     try {
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: "POST",
         body: formDataToSend,
       });

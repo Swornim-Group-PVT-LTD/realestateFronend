@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useState, useRef, useContext } from "react";
 import { useRouter } from "next/navigation";
 import { ToastContainer, toast } from "react-toastify";
@@ -68,7 +69,7 @@ const CarouselImage = () => {
     });
 
     try {
-      const response = await fetch(`${BASE_URL}/Caruosel/UploadCaruoselImage`, {
+      const response = await apiFetch(`${BASE_URL}/Caruosel/UploadCaruoselImage`, {
         method: "POST",
         body: data,
       });

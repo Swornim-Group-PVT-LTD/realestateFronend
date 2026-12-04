@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useState, useEffect } from "react";
 import {
   Button,
@@ -33,7 +34,7 @@ const SubCategoryModal = ({ subchildRef }) => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/MenuCategory/CategoryList`);
+      const response = await apiFetch(`${BASE_URL}/MenuCategory/CategoryList`);
       if (response.ok) {
         const data = await response.json();
         setCategoryList(data)
@@ -48,7 +49,7 @@ const SubCategoryModal = ({ subchildRef }) => {
 
   const fetchSubCategoryData = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/MenuSubCategory/SubCategoryList`);
+      const response = await apiFetch(`${BASE_URL}/MenuSubCategory/SubCategoryList`);
       if (response.ok) {
         const data = await response.json()
 
@@ -98,7 +99,7 @@ const SubCategoryModal = ({ subchildRef }) => {
     });
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${BASE_URL}/MenuSubCategory/CreateSubMenuCategory`,
         {
           method: "POST",
