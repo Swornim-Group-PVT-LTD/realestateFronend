@@ -17,7 +17,7 @@ import {
 } from "flowbite-react";
 import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
 import { ToastContainer, toast } from "react-toastify";
-import { HiOutlineEye } from "react-icons/hi";
+import { HiOutlinePencilAlt, HiOutlineEye } from "react-icons/hi";
 import "react-toastify/dist/ReactToastify.css";
 import Link from "next/link";
 import Image from "next/image";
@@ -177,7 +177,9 @@ const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
     }
   };
 
-  const indexOfLastItem = currentPage * itemsPerPage;
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+  const visiblePage = Math.min(currentPage, Math.max(1, totalPages));
+  const indexOfLastItem = visiblePage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = filteredData.slice(indexOfFirstItem, indexOfLastItem);
 
@@ -215,7 +217,7 @@ const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
         <div>
           <div className="py-4">
             <div className="min-w-0">
-              <Table label="Carousel images">
+              <Table label="Carousel images" resultCount={isLoading ? undefined : filteredData.length}>
                 <Table.Head>
                   <Table.HeadCell onClick={() => handleSort("id")}>
                     {getSortIcon("id")} SN
@@ -262,12 +264,14 @@ const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
                                 height={20}
                               />
                               <Tooltip content="View Image" placement="bottom">
-                                <Button
+                                <button
+                                  type="button"
+                                  className="admin-table-action"
+                                  aria-label="View image"
                                   onClick={() => handleViewImage(image)}
-                                  className="ml-2 text-lime-50 bg-lime-700 hover:text-white-700"
                                 >
-                                  <HiOutlineEye />
-                                </Button>
+                                  <HiOutlineEye aria-hidden="true" />
+                                </button>
                               </Tooltip>
                             </div>
                           </Table.Cell>
@@ -307,15 +311,11 @@ const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
                               <div>
                                 <Link
                                   href={`/dashboard/carouselimage/updateCarouselImage/${image.id}`}
+                                  className="admin-table-action"
+                                  aria-label="Edit details"
+                                  title="Edit details"
                                 >
-                                  <Tooltip
-                                    content="View Details"
-                                    placement="bottom"
-                                  >
-                                    <Button className="rounded-full">
-                                      <HiOutlineEye />
-                                    </Button>
-                                  </Tooltip>
+                                  <HiOutlinePencilAlt aria-hidden="true" />
                                 </Link>
                               </div>
                             </div>
@@ -337,8 +337,8 @@ const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
         </div>
         <div className="flex overflow-x-auto flex justify-end mt-4">
           <Pagination
-            currentPage={currentPage}
-            totalPages={Math.ceil(carouselImageList.length / itemsPerPage)}
+            currentPage={visiblePage}
+            totalPages={totalPages}
             onPageChange={setCurrentPage}
             showiconsq="true"
           />

@@ -108,7 +108,7 @@ const UserDetailsPage = () => {
     <div className="container">
       <Link href="/dashboard/userdetails/create">Create an account</Link>
       <div className="py-4">
-        <Table label="Registered users">
+        <Table label="Registered users" resultCount={isLoading ? undefined : sortedData.length}>
           <Table.Head>
             <Table.HeadCell onClick={() => handleSort("id")}>
               {getSortIcon("id")} SN

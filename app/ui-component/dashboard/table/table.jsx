@@ -1,17 +1,32 @@
 "use client";
 
+import { useContext } from "react";
+import { SearchContext } from "@/app/dashboard/SearchContext";
 import { Pagination as FlowbitePagination, Table as FlowbiteTable } from "flowbite-react";
 import { MdUnfoldMore } from "react-icons/md";
 
 const tableTheme = { root: { shadow: "hidden" } };
 
-function Table({ label, children }) {
+function Table({ label, resultCount, children }) {
+  const { searchQuery, setSearchQuery } = useContext(SearchContext);
+  const filtered = Boolean(searchQuery);
+
   return (
-    <div className="admin-table-scroll" role="region" aria-label={label} tabIndex={0}>
-      <FlowbiteTable theme={tableTheme} aria-label={label}>
-        {children}
-      </FlowbiteTable>
-    </div>
+    <>
+      {resultCount !== undefined && (
+        <div className="admin-table-summary">
+          <span role="status">
+            Showing {resultCount} {filtered ? "filtered " : ""}{resultCount === 1 ? "result" : "results"}
+          </span>
+          {filtered && <button type="button" onClick={() => setSearchQuery("")}>Show All</button>}
+        </div>
+      )}
+      <div className="admin-table-scroll" role="region" aria-label={label} tabIndex={0}>
+        <FlowbiteTable theme={tableTheme} aria-label={label}>
+          {children}
+        </FlowbiteTable>
+      </div>
+    </>
   );
 }
 

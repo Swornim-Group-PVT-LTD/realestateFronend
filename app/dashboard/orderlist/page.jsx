@@ -234,7 +234,9 @@ const OrderList = () => {
     }
   };
 
-  const indexOfLastItem = currentPage * itemsPerPage;
+  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
+  const visiblePage = Math.min(currentPage, Math.max(1, totalPages));
+  const indexOfLastItem = visiblePage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = sortedData.slice(indexOfFirstItem, indexOfLastItem);
 
@@ -264,7 +266,7 @@ const OrderList = () => {
         <Breadcrumb.Item>Order Details</Breadcrumb.Item>
       </Breadcrumb>
       <div className="py-4">
-        <Table label="Orders">
+        <Table label="Orders" resultCount={sortedData.length}>
           <Table.Head>
             <Table.HeadCell onClick={() => handleSort("id")}>
               {getSortIcon("id")} ID
@@ -321,8 +323,8 @@ const OrderList = () => {
       </div>
       <div className="flex justify-end mt-4">
         <Pagination
-          currentPage={currentPage}
-          totalPages={Math.ceil(sortedData.length / itemsPerPage)}
+          currentPage={visiblePage}
+          totalPages={totalPages}
           onPageChange={onPageChange}
           showIcons
         />

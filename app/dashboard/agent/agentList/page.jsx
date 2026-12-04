@@ -10,7 +10,7 @@ import {
   ToggleSwitch,
 } from "flowbite-react";
 import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
-import { HiOutlineEye, HiOutlinePlus, HiHome } from "react-icons/hi";
+import { HiOutlinePencilAlt, HiOutlineEye, HiOutlinePlus, HiHome } from "react-icons/hi";
 import Image from "next/image";
 import Link from "next/link";
 import BASE_URL from "../../../urlConfig/urlConfig";
@@ -90,7 +90,9 @@ const AgentLists = () => {
     return null;
   };
 
-  const indexOfLastItem = currentPage * itemsPerPage;
+  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
+  const visiblePage = Math.min(currentPage, Math.max(1, totalPages));
+  const indexOfLastItem = visiblePage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = sortedData.slice(indexOfFirstItem, indexOfLastItem);
 
@@ -209,7 +211,7 @@ const AgentLists = () => {
         </Link>
       </div>
       <div className="py-4">
-        <Table label="Agents">
+        <Table label="Agents" resultCount={sortedData.length}>
           <Table.Head>
             <Table.HeadCell onClick={() => handleSort("id")}>
               {getSortIcon("id")} SN
@@ -289,19 +291,21 @@ const AgentLists = () => {
                         content="View Summary Details"
                         placement="bottom"
                       >
-                        <Button
-                          className="rounded-full text-lime-50 bg-lime-700 mr-2 hover:text-white-700"
+                        <button
+                          type="button"
+                          className="admin-table-action"
+                          aria-label="View agent"
                           onClick={() => handleViewDetails(agent)}
                         >
-                          <HiOutlineEye />
-                        </Button>
+                          <HiOutlineEye aria-hidden="true" />
+                        </button>
                       </Tooltip>
-                      <Link href={`/dashboard/agent/updateAgent/${agent.id}`}>
-                        <Tooltip content="View Details" placement="bottom">
-                          <Button className="rounded-full text-lime-50 hover:text-white-700">
-                            <HiOutlineEye />
-                          </Button>
-                        </Tooltip>
+                      <Link href={`/dashboard/agent/updateAgent/${agent.id}`}
+                        className="admin-table-action"
+                        aria-label="Edit details"
+                        title="Edit details"
+                      >
+                        <HiOutlinePencilAlt aria-hidden="true" />
                       </Link>
                     </div>
                   </Table.Cell>
@@ -319,8 +323,8 @@ const AgentLists = () => {
       </div>
       <div className="flex justify-end mt-4">
         <Pagination
-          currentPage={currentPage}
-          totalPages={Math.ceil(sortedData.length / itemsPerPage)}
+          currentPage={visiblePage}
+          totalPages={totalPages}
           onPageChange={setCurrentPage}
           showIcons
         />

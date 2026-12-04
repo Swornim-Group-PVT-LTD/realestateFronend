@@ -101,7 +101,9 @@ const CategoryList = forwardRef(({}, ref) => {
     return null;
   };
 
-  const indexOfLastItem = currentPage * itemsPerPage;
+  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
+  const visiblePage = Math.min(currentPage, Math.max(1, totalPages));
+  const indexOfLastItem = visiblePage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = sortedData.slice(indexOfFirstItem, indexOfLastItem);
 
@@ -187,7 +189,7 @@ const CategoryList = forwardRef(({}, ref) => {
         <div>
           <div className="py-4">
             <div className="min-w-0">
-              <Table label="Categories">
+              <Table label="Categories" resultCount={isLoading ? undefined : sortedData.length}>
                 <Table.Head>
                   <Table.HeadCell onClick={() => handleSort("id")}>
                     {getSortIcon("id")}SN
@@ -264,10 +266,10 @@ const CategoryList = forwardRef(({}, ref) => {
                           <Table.Cell>
                             <Link
                               href={`/dashboard/category/updateCatagory/${carouselList.id}`}
+                              className="admin-table-action"
+                              aria-label="Edit category"
                             >
-                              <Button className="cursor-pointer text-lime-50 mr-2 hover:text-white-700">
-                                <HiOutlinePencilAlt /> &nbsp;Edit Category
-                              </Button>
+                              <HiOutlinePencilAlt aria-hidden="true" />
                             </Link>
                           </Table.Cell>
                         </Table.Row>
@@ -286,8 +288,8 @@ const CategoryList = forwardRef(({}, ref) => {
           </div>
           <div className="flex justify-end mt-4">
             <Pagination
-              currentPage={currentPage}
-              totalPages={Math.ceil(sortedData.length / itemsPerPage)}
+              currentPage={visiblePage}
+              totalPages={totalPages}
               onPageChange={(page) => setCurrentPage(page)}
               showIcons
             />
