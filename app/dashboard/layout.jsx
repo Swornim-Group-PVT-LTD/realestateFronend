@@ -19,7 +19,6 @@ const pageTitles = {
   application: "Applications",
   updateApplication: "Edit application",
   orderlist: "Orders",
-  agent: "Add agent",
   agentList: "Agents",
   updateAgent: "Edit agent",
   userdetails: "Users",
