@@ -5,14 +5,12 @@ import {
   Modal,
   TextInput,
   FileInput,
-  Breadcrumb,
 } from "flowbite-react";
 import { useState, useRef, useEffect } from "react";
 import { ToastContainer, toast } from "react-toastify";
-import { HiOutlinePlus, HiHome } from "react-icons/hi";
+import { HiOutlinePlus } from "react-icons/hi";
 import "react-toastify/dist/ReactToastify.css";
 import BASE_URL from "../../../urlConfig/urlConfig";
-import Link from "next/link";
 
 const AddCategory = ({ childRef }) => {
   const [openModal, setOpenModal] = useState(false);
@@ -124,67 +122,52 @@ const AddCategory = ({ childRef }) => {
   return (
     <>
       <div>
-        <Breadcrumb
-          aria-label="Solid background breadcrumb example"
-          className="bg-slate-50 px-5 py-3 rounded-md mt-4"
-        >
-          <Breadcrumb.Item icon={HiHome}>
-            <Link href="/dashboard">Dashboard</Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>Add Product Category</Breadcrumb.Item>
-        </Breadcrumb>
-        <div className="pt-4">
-          <Button
-            className="text-cyan-600 text-white shadow-sm"
-            onClick={() => setOpenModal(true)}
-          >
-            <HiOutlinePlus />
-            &nbsp; Add Category
-          </Button>
-          <Modal show={openModal} size="md" onClose={onCloseModal} popup>
-            <Modal.Header />
-            <Modal.Body>
-              <div className="space-y-6">
-                <h3 className="text-xl font-medium text-gray-900 dark:text-white">
-                  Add category with the new one.
-                </h3>
-                <form onSubmit={handleSubmit}>
-                  <div className="">
-                    <TextInput
-                      id="categoryCode"
-                      name="categoryCode"
-                      placeholder="Category Code"
-                      value={formData.categoryCode}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="pt-3">
-                    <TextInput
-                      id="categoryName"
-                      name="categoryName"
-                      placeholder="Category Name"
-                      value={formData.categoryName}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-                  <div className="pt-3">
-                    <FileInput
-                      name="ThumbnailImgFile"
-                      id="ThumbnailImgFile"
-                      autoComplete="ThumbnailImgFile"
-                      accept="image/*"
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="w-full pt-5">
-                    <Button type="submit">Add</Button>
-                  </div>
-                </form>
-              </div>
-            </Modal.Body>
-          </Modal>
-        </div>
+        <button className="primary-action" type="button" onClick={() => setOpenModal(true)}>
+          <HiOutlinePlus aria-hidden="true" /> Add category
+        </button>
+        <Modal show={openModal} size="md" onClose={onCloseModal} popup>
+          <Modal.Header />
+          <Modal.Body>
+            <div className="space-y-6">
+              <h3 className="text-xl font-medium text-gray-900 dark:text-white">
+                Add category
+              </h3>
+              <form onSubmit={handleSubmit}>
+                <div className="">
+                  <TextInput
+                    id="categoryCode"
+                    name="categoryCode"
+                    placeholder="Category Code"
+                    value={formData.categoryCode}
+                    onChange={handleInputChange}
+                  />
+                </div>
+                <div className="pt-3">
+                  <TextInput
+                    id="categoryName"
+                    name="categoryName"
+                    placeholder="Category Name"
+                    value={formData.categoryName}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </div>
+                <div className="pt-3">
+                  <FileInput
+                    name="ThumbnailImgFile"
+                    id="ThumbnailImgFile"
+                    autoComplete="ThumbnailImgFile"
+                    accept="image/*"
+                    onChange={handleInputChange}
+                  />
+                </div>
+                <div className="w-full pt-5">
+                  <Button type="submit">Add</Button>
+                </div>
+              </form>
+            </div>
+          </Modal.Body>
+        </Modal>
         <ToastContainer />
       </div>
     </>

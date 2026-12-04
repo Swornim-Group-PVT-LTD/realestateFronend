@@ -9,11 +9,11 @@ import React, {
 } from "react";
 import {
   Button,
-  Badge,
   Spinner,
-  ToggleSwitch,
   Modal,
 } from "flowbite-react";
+import { CatalogEmpty, CatalogStatus } from "../catalog-table";
+import styles from "../catalog.module.css";
 import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
 import { HiOutlinePencilAlt } from "react-icons/hi";
 import Link from "next/link";
@@ -33,8 +33,6 @@ const SubCategoryList = forwardRef(({}, ref) => {
   const [currentSubCategoryId, setCurrentSubCategoryId] = useState(null);
 
   const { searchQuery } = useContext(SearchContext);
-
-  const onPageChange = (page) => setCurrentPage(page);
 
   const handleSort = (key) => {
     if (sortBy === key) {
@@ -112,19 +110,6 @@ const SubCategoryList = forwardRef(({}, ref) => {
     }
   };
 
-  const getSerialNumber = (index) => {
-    if (sortBy == "id") {
-      const totalItems = sortedData.length;
-      if (sortOrder === "asc") {
-        return indexOfFirstItem + index + 1;
-      } else {
-        return totalItems - indexOfFirstItem - index;
-      }
-    }
-
-    return indexOfFirstItem + index + 1;
-  };
-
   // Function to highlight text
   const highlightText = (text) => {
     if (!searchQuery) return text;
@@ -194,132 +179,70 @@ const SubCategoryList = forwardRef(({}, ref) => {
   };
 
   return (
-    <div>
-      <div className="container">
-        <div>
-          <div className="py-4">
-            <div className="min-w-0">
-              <Table label="Subcategories" resultCount={isLoading ? undefined : sortedData.length}>
-                <Table.Head>
-                  <Table.HeadCell onClick={() => handleSort("id")}>
-                    {getSortIcon("id")} SN
-                  </Table.HeadCell>
-                  <Table.HeadCell onClick={() => handleSort("subCategoryCode")}>
-                    {getSortIcon("subCategoryCode")} Sub Category Code
-                  </Table.HeadCell>
-                  <Table.HeadCell onClick={() => handleSort("categoryName")}>
-                    {getSortIcon("categoryName")} Category
-                  </Table.HeadCell>
-                  <Table.HeadCell onClick={() => handleSort("subCategoryName")}>
-                    {getSortIcon("subCategoryName")} Sub Category
-                  </Table.HeadCell>
-                  <Table.HeadCell onClick={() => handleSort("isActive")}>
-                    {getSortIcon("isActive")}Status
-                  </Table.HeadCell>
-                  <Table.HeadCell onClick={() => handleSort("isActive")}>
-                    {getSortIcon("isActive")}Update Status Status
-                  </Table.HeadCell>
-                  <Table.HeadCell>Action</Table.HeadCell>
-                </Table.Head>
-
-                {isLoading ? (
-                  <Table.Body>
-                    <Table.Row className="col-span-4">
-                      <Table.Cell colSpan={5}>
-                        <div className="flex justify-center items-center h-36">
-                          <Spinner />
-                        </div>
-                      </Table.Cell>
-                    </Table.Row>
-                  </Table.Body>
-                ) : (
-                  <Table.Body>
-                    {currentItems.length > 0 ? (
-                      currentItems.map((subCategory, index) => (
-                        <Table.Row key={subCategory.id}>
-                          <Table.Cell>{getSerialNumber(index)}</Table.Cell>
-                          <Table.Cell>
-                            <div className="flex">
-                              <div className="ml-3">
-                                <p className="text-gray-900 whitespace-no-wrap">
-                                  {highlightText(subCategory.subCategoryCode)}
-                                </p>
-                              </div>
-                            </div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <p className="text-gray-900 whitespace-no-wrap">
-                              {highlightText(subCategory.categoryTitle)}
-                            </p>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <p className="text-gray-900 whitespace-no-wrap">
-                              {highlightText(subCategory.subCategoryTitle)}
-                            </p>
-                          </Table.Cell>
-                          <Table.Cell>
-                            {subCategory.isActive ? (
-                              <Badge
-                                color="success"
-                                style={{ width: "fit-content" }}
-                              >
-                                {highlightText("Active")}
-                              </Badge>
-                            ) : (
-                              <Badge
-                                color="failure"
-                                style={{ width: "fit-content" }}
-                              >
-                                {highlightText("Inactive")}
-                              </Badge>
-                            )}
-                          </Table.Cell>
-
-                          <Table.Cell>
-                            <ToggleSwitch
-                              checked={subCategory.isActive}
-                              onChange={() =>
-                                handleStatusToggle(
-                                  subCategory.id,
-                                  subCategory.isActive
-                                )
-                              }
-                            />
-                          </Table.Cell>
-                          <Table.Cell>
-                            <Link
-                              href={`/dashboard/category/subCategoryList/updateSubCategoryList/${subCategory.id}`}
-                              className="admin-table-action"
-                              aria-label="Edit subcategory"
-                            >
-                              <HiOutlinePencilAlt aria-hidden="true" />
-                            </Link>
-                          </Table.Cell>
-                        </Table.Row>
-                      ))
-                    ) : (
-                      <Table.Row>
-                        <Table.Cell colSpan={6} className="text-center">
-                          No Items Found
-                        </Table.Cell>
-                      </Table.Row>
-                    )}
-                  </Table.Body>
-                )}
-              </Table>
-            </div>
-          </div>
+    <div className={styles.records}>
+      <Table label="Subcategories" resultCount={isLoading ? undefined : sortedData.length}>
+        <Table.Head>
+          <Table.HeadCell onClick={() => handleSort("subCategoryTitle")}>
+            {getSortIcon("subCategoryTitle")} Subcategory
+          </Table.HeadCell>
+          <Table.HeadCell onClick={() => handleSort("subCategoryCode")}>
+            {getSortIcon("subCategoryCode")} Code
+          </Table.HeadCell>
+            <Table.HeadCell onClick={() => handleSort("categoryTitle")}>
+              {getSortIcon("categoryTitle")} Parent category
+            </Table.HeadCell>
+          <Table.HeadCell onClick={() => handleSort("isActive")}>
+            {getSortIcon("isActive")} Status
+          </Table.HeadCell>
+          <Table.HeadCell className={styles.actionColumn}>Actions</Table.HeadCell>
+        </Table.Head>
+        <Table.Body>
+          {isLoading ? (
+            <Table.Row>
+              <Table.Cell colSpan={5}><Spinner aria-label="Loading subcategories" /></Table.Cell>
+            </Table.Row>
+          ) : currentItems.length ? (
+            currentItems.map((subcategory) => (
+              <Table.Row key={subcategory.id}>
+                <Table.Cell><span className={styles.recordName}>{highlightText(subcategory.subCategoryTitle)}</span></Table.Cell>
+                <Table.Cell><span className={styles.code}>{highlightText(subcategory.subCategoryCode)}</span></Table.Cell>
+                <Table.Cell>{highlightText(subcategory.categoryTitle)}</Table.Cell>
+                <Table.Cell>
+                  <CatalogStatus
+                    active={subcategory.isActive}
+                    title={subcategory.subCategoryTitle}
+                    onChange={() => handleStatusToggle(subcategory.id, subcategory.isActive)}
+                  />
+                </Table.Cell>
+                <Table.Cell className={styles.actionColumn}>
+                  <Link
+                    href={`/dashboard/category/subCategoryList/updateSubCategoryList/${subcategory.id}`}
+                    className={styles.edit}
+                    aria-label={`Edit ${subcategory.subCategoryTitle}`}
+                  >
+                    <HiOutlinePencilAlt aria-hidden="true" /> Edit
+                  </Link>
+                </Table.Cell>
+              </Table.Row>
+            ))
+          ) : (
+            <Table.Row>
+              <Table.Cell colSpan={5}>
+                <CatalogEmpty
+                  filtered={Boolean(searchQuery)}
+                  title="subcategories"
+                  description="Add a subcategory to organize listings within a category."
+                />
+              </Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </Table>
+      {totalPages > 1 && (
+        <div className={styles.pagination}>
+          <Pagination currentPage={visiblePage} totalPages={totalPages} onPageChange={setCurrentPage} showIcons />
         </div>
-
-        <div className="flex justify-end mt-4">
-          <Pagination
-            currentPage={visiblePage}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-            showIcons
-          />
-        </div>
-      </div>
+      )}
       <Modal show={openModal} onClose={() => setOpenModal(false)}>
         <Modal.Header>Update Confirmation</Modal.Header>
         <Modal.Body>Are you sure you want to change the status?</Modal.Body>
