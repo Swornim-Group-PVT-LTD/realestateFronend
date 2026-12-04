@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useState, useRef, forwardRef, useEffect } from "react";
 import {
   FileInput,
@@ -59,7 +60,7 @@ const AddAgent = () => {
   const fetchAgentData = async () => {
     try{
 
-        const response = await fetch(`${BASE_URL}/Agent/AgentsList`);
+        const response = await apiFetch(`${BASE_URL}/Agent/AgentsList`);
         if (response.ok){
           const data = await response.json()
           console.log(data)
@@ -114,7 +115,7 @@ const AddAgent = () => {
       formDataToSend.append(key, value);
     });
     try {
-      const response = await fetch(`${BASE_URL}/Agent/CreateAgent`, {
+      const response = await apiFetch(`${BASE_URL}/Agent/CreateAgent`, {
         method: "POST",
         body: formDataToSend,
       });

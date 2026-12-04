@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -49,7 +50,7 @@ const UpdateApplication = ({ params }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `${BASE_URL}/ApplicationForm/UpdateApplicationForm?id=${id}`
         );
 
@@ -107,7 +108,7 @@ const UpdateApplication = ({ params }) => {
 
     setFormData(updatedData);
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${BASE_URL}/ApplicationForm/UpdateApplicationForm`,
         {
           method: "POST",
@@ -130,7 +131,7 @@ const UpdateApplication = ({ params }) => {
 
   const handleSubmit = async () => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${BASE_URL}/ApplicationForm/UpdateApplicationForm`,
         {
           method: "POST",

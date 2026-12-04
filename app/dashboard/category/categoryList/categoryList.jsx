@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, {
   useState,
   useEffect,
@@ -44,7 +45,7 @@ const CategoryList = forwardRef(({}, ref) => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/MenuCategory/CategoryList`);
+      const response = await apiFetch(`${BASE_URL}/MenuCategory/CategoryList`);
       if (response.ok) {
         const data = await response.json();
         const processedData = data.map((carouselList) => ({
@@ -140,7 +141,7 @@ const CategoryList = forwardRef(({}, ref) => {
   const confirmStatusChange = async () => {
     setIsLoading(true);
     try {
-      const detailsResponse = await fetch(
+      const detailsResponse = await apiFetch(
         `${BASE_URL}/MenuCategory/UpdateMenuCategory?id=${currentCategoryId}`
       );
       if (!detailsResponse.ok) {
@@ -159,7 +160,7 @@ const CategoryList = forwardRef(({}, ref) => {
         formData.append("imagePath", categoryDetails.thumbnailImagePath);
       }
 
-      const updateResponse = await fetch(
+      const updateResponse = await apiFetch(
         `${BASE_URL}/MenuCategory/UpdateMenuCategory`,
         {
           method: "POST",

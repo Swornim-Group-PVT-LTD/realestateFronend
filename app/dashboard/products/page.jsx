@@ -1,6 +1,19 @@
 "use client";
-
-import { useEffect, useRef, useState } from "react";
+import apiFetch from "@/app/urlConfig/apiFetch";
+import React, { useState, useEffect, useRef, forwardRef } from "react";
+import {
+  FileInput,
+  Label,
+  Button,
+  TextInput,
+  Select,
+  Textarea,
+  Breadcrumb,
+} from "flowbite-react";
+import dynamic from "next/dynamic";
+import BASE_URL from "../../urlConfig/urlConfig";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -52,8 +65,13 @@ function FormSection({ id, title, icon: Icon, children }) {
   );
 }
 
-function PhotoPreview({ file, onRemove }) {
-  const [source, setSource] = useState("");
+  const fetchProductData = async () => {
+    console.log("start");
+    try {
+      const response = await apiFetch(`${BASE_URL}/Product/ProductList`);
+      if (response.ok) {
+        const data = await response.json();
+        console.log(data);
 
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -87,26 +105,47 @@ export default function ProductPage() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const fetchCategoryData = async () => {
+    try {
+      const response = await apiFetch(`${BASE_URL}/MenuCategory/CategoryList`);
+      if (response.ok) {
+        const data = await response.json();
+        setCategoryList(data);
+      } else {
+        console.error("Failed to fetch category data");
+      }
+    } catch (error) {
+      console.error("Error fetching category data:", error);
+    }
+  };
 
-    Promise.all([
-      getList("Product/ProductList", controller.signal),
-      getList("MenuCategory/CategoryList", controller.signal),
-      getList("MenuSubCategory/SubCategoryList", controller.signal),
-    ]).then(([products, categoryList, subcategoryList]) => {
-      const maxCode = products.reduce((max, product) => Math.max(max, parseInt(product.productCode, 10) || 0), 0);
-      setFields((previous) => ({ ...previous, ProductCode: String(maxCode + 1).padStart(3, "0") }));
-      setCategories(categoryList);
-      setSubcategories(subcategoryList);
-    }).catch(() => {
-      if (!controller.signal.aborted) setLookupFailed(true);
-    }).finally(() => {
-      if (!controller.signal.aborted) setLoading(false);
-    });
+  const fetchSubCategoryData = async () => {
+    try {
+      const response = await apiFetch(
+        `${BASE_URL}/MenuSubCategory/SubCategoryList`,
+      );
+      if (response.ok) {
+        const data = await response.json();
+        setSubCategoryList(data);
+      } else {
+        console.error("Failed to fetch sub-category data");
+      }
+    } catch (error) {
+      console.error("Error fetching sub-category data:", error);
+    }
+  };
 
-    return () => controller.abort();
-  }, []);
+  // check if product code already exists
+  const checkProductCodeExists = async (inputscode) => {
+    try {
+      const response = await apiFetch(`${BASE_URL}/Product/ProductList`);
+      const data = await response.json();
+      return data.some((item) => item.productCode === inputscode);
+    } catch (error) {
+      console.log("Error occured", error);
+      return false;
+    }
+  };
 
   function bind(name) {
     return {
@@ -144,10 +183,10 @@ export default function ProductPage() {
         return;
       }
 
-      const data = new FormData();
-      for (const [key, value] of Object.entries(fields)) data.append(key, value);
-      if (cover) data.append("ThumbnailImg", cover);
-      photos.forEach(({ file }) => data.append("ProductFiles.ImgFile", file));
+      const response = await apiFetch(`${BASE_URL}/Product/CreateProduct`, {
+        method: "POST",
+        body: formDataToSubmit,
+      });
 
       const response = await fetch(`${BASE_URL}/Product/CreateProduct`, { method: "POST", body: data });
       if (!response.ok) {
