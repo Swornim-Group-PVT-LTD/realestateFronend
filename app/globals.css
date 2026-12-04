@@ -61,7 +61,33 @@ button:enabled, select:enabled { cursor: pointer; }
   color: var(--ink);
   font-size: 23px;
 }
-.workspace-nav { flex: 1; overflow: auto; padding: 15px 12px; }
+.workspace-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 15px 12px;
+}
+
+@media (forced-colors: none) {
+  .workspace-nav {
+    scrollbar-width: thin;
+    scrollbar-color: #6e958e transparent;
+  }
+  .workspace-nav:hover, .workspace-nav:focus-within {
+    scrollbar-color: #90b5ad transparent;
+  }
+
+  @supports not (scrollbar-width: thin) {
+    .workspace-nav::-webkit-scrollbar { width: 7px; }
+    .workspace-nav::-webkit-scrollbar-track { background: transparent; }
+    .workspace-nav::-webkit-scrollbar-thumb {
+      border-radius: 8px;
+      background: #6e958e;
+    }
+    .workspace-nav::-webkit-scrollbar-thumb:hover { background: #90b5ad; }
+  }
+}
 .nav-group + .nav-group { margin-top: 20px; }
 .nav-group p {
   margin: 0 0 6px 10px;
