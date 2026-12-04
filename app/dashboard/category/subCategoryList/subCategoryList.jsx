@@ -76,7 +76,9 @@ const SubCategoryList = forwardRef(({}, ref) => {
     return null;
   };
 
-  const indexOfLastItem = currentPage * itemsPerPage;
+  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
+  const visiblePage = Math.min(currentPage, Math.max(1, totalPages));
+  const indexOfLastItem = visiblePage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = sortedData.slice(indexOfFirstItem, indexOfLastItem);
 
@@ -197,7 +199,7 @@ const SubCategoryList = forwardRef(({}, ref) => {
         <div>
           <div className="py-4">
             <div className="min-w-0">
-              <Table label="Subcategories">
+              <Table label="Subcategories" resultCount={isLoading ? undefined : sortedData.length}>
                 <Table.Head>
                   <Table.HeadCell onClick={() => handleSort("id")}>
                     {getSortIcon("id")} SN
@@ -287,10 +289,10 @@ const SubCategoryList = forwardRef(({}, ref) => {
                           <Table.Cell>
                             <Link
                               href={`/dashboard/category/subCategoryList/updateSubCategoryList/${subCategory.id}`}
+                              className="admin-table-action"
+                              aria-label="Edit subcategory"
                             >
-                              <Button className="cursor-pointer text-lime-50 mr-2 hover:text-white-700">
-                                <HiOutlinePencilAlt /> &nbsp;Edit Sub Category
-                              </Button>
+                              <HiOutlinePencilAlt aria-hidden="true" />
                             </Link>
                           </Table.Cell>
                         </Table.Row>
@@ -311,8 +313,8 @@ const SubCategoryList = forwardRef(({}, ref) => {
 
         <div className="flex justify-end mt-4">
           <Pagination
-            currentPage={currentPage}
-            totalPages={Math.ceil(sortedData.length / itemsPerPage)}
+            currentPage={visiblePage}
+            totalPages={totalPages}
             onPageChange={onPageChange}
             showIcons
           />
