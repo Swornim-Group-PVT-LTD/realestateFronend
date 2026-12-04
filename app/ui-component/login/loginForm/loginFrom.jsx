@@ -1,7 +1,5 @@
 "use client";
-import Image from "next/image";
-import logo from "../../../../public/noavatar.png";
-import { Label, Button, TextInput } from "flowbite-react";
+import { MdOutlineApartment, MdOutlineVisibility, MdOutlineVisibilityOff } from "react-icons/md";
 import { useState } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -17,6 +15,8 @@ const LoginForm = () => {
   });
 
   const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleInputChange = (event) => {
     setFormData({
@@ -27,6 +27,8 @@ const LoginForm = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (pending) return;
+    setPending(true);
 
     try {
       const response = await fetch(`${BASE_URL}/Login/login`, {
@@ -112,7 +114,8 @@ const LoginForm = () => {
         });
 
         toast.success("Successfully Logged In!");
-        router.push("/dashboard"); // Redirect after successful login
+        router.replace("/dashboard");
+        router.refresh();
       } else {
         const errorMessage = await response.text();
         console.error(`Failed to submit form data: ${errorMessage}`);
@@ -125,95 +128,33 @@ const LoginForm = () => {
       toast.error("Server Error!", {
         position: "top-right",
       });
+    } finally {
+      setPending(false);
     }
   };
 
   return (
-    <>
-      <div className="max-auto rounded overflow-hidden shadow-lg bg-slate-50">
-        <div className="flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
-          <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-            <Image
-              className="mx-auto w-44 h-44"
-              src={logo}
-              alt="Your Company"
-              width={200}
-              height={200}
-            />
-            <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
-              Log in to your account
-            </h2>
+    <main className="auth-screen">
+      <section className="auth-card" aria-labelledby="login-heading">
+        <div className="auth-brand"><span className="brand-mark"><MdOutlineApartment aria-hidden="true" /></span> Mero Real Estate</div>
+        <h1 id="login-heading">Sign in</h1>
+        <p className="auth-description">Access your real estate admin workspace.</p>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <label htmlFor="email">Email address</label>
+          <input id="email" name="email" type="email" autoComplete="username" value={formData.email} onChange={handleInputChange} required />
+          <label htmlFor="password">Password</label>
+          <div className="password-field">
+            <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" value={formData.password} onChange={handleInputChange} required />
+            <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)}>
+              {showPassword ? <MdOutlineVisibilityOff aria-hidden="true" /> : <MdOutlineVisibility aria-hidden="true" />}
+            </button>
           </div>
-
-          <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-            <form className="space-y-6" onSubmit={handleSubmit}>
-              <div>
-                <Label
-                  htmlFor="email"
-                  className="block text-sm font-medium leading-6 text-gray-900"
-                >
-                  Email address
-                </Label>
-                <div className="mt-2">
-                  <TextInput
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <Label
-                    htmlFor="password"
-                    className="block text-sm font-medium leading-6 text-gray-900"
-                  >
-                    Password
-                  </Label>
-                  <div className="text-sm">
-                    <a
-                      href="#"
-                      className="font-semibold text-cyan-600 hover:text-cyan-950"
-                    >
-                      Forgot password?
-                    </a>
-                  </div>
-                </div>
-                <div className="mt-2">
-                  <TextInput
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Button type="submit">Sign in</Button>
-              </div>
-            </form>
-
-            <p className="mt-10 text-center text-sm text-gray-500">
-              Not a member?{" "}
-              <Link
-                href="/register"
-                className="font-semibold leading-6 text-rose-600 hover:text-indigo-500"
-              >
-                Register Now
-              </Link>
-            </p>
-          </div>
-        </div>
-      </div>
+          <button className="primary-action" type="submit" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
+        </form>
+        <p className="auth-footer">Need an account? <Link href="/register">Register</Link></p>
+      </section>
       <ToastContainer />
-    </>
+    </main>
   );
 };
 

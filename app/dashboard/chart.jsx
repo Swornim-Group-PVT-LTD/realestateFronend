@@ -1,219 +1,44 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Line, Bar } from "react-chartjs-2";
-import {
-  Chart as ChartJS,
-  LineElement,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  Title,
-  Tooltip,
-  Legend,
-  BarController,
-  Zoom,
-} from "chart.js";
-import zoomPlugin from "chartjs-plugin-zoom";
-import { Card } from "flowbite-react";
-import BASE_URL from "../urlConfig/urlConfig";
+import { Bar } from "react-chartjs-2";
+import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, Tooltip, Legend } from "chart.js";
 
-ChartJS.register(
-  LineElement,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  Title,
-  Tooltip,
-  Legend,
-  BarController,
-  zoomPlugin
-);
+ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
-const MyChartComponent = () => {
-  const [productData, setProductData] = useState([]);
-  const [leadData, setLeadData] = useState([]);
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  const fetchData = async () => {
-    const Productresponse = await fetch(`${BASE_URL}/Product/ProductList`);
-    const products = await Productresponse.json();
+function monthlyCounts(records, year) {
+  const counts = Array(12).fill(0);
+  for (const { createdDate } of records) {
+    if (!createdDate) continue;
+    const date = new Date(createdDate);
+    if (date.getFullYear() === year) counts[date.getMonth()] += 1;
+  }
+  return counts;
+}
 
-    const Leadresponse = await fetch(`${BASE_URL}/Lead/leadList`);
-    const leads = await Leadresponse.json();
-
-    const mapDataToMonth = (data, dateField) => {
-      const monthData = new Array(12).fill(0);
-      data.forEach((item) => {
-        const date = new Date(item[dateField]);
-        const month = date.getMonth();
-        monthData[month] += 1;
-      });
-      return monthData;
-    };
-
-    setProductData(mapDataToMonth(products, "createdDate"));
-    setLeadData(mapDataToMonth(leads, "createdDate"));
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const lineData = {
-    labels: [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ],
-    datasets: [
-      {
-        label: "Product",
-        data: productData, // Data for products, dynamically populated
-        backgroundColor: "#05976a",
-        borderColor: "#05976a",
-        borderWidth: 2,
-      },
-    ],
-  };
-
-  const barData = {
-    labels: [
-      "January",
-      "February",
-      "March",
-      "April",
-      "May",
-      "June",
-      "July",
-      "August",
-      "September",
-      "October",
-      "November",
-      "December",
-    ],
-    datasets: [
-      {
-        label: "Customer Leads",
-        data: leadData, // Data for leads, dynamically populated
-        backgroundColor: "#a16107",
-        borderColor: "#914106",
-        borderWidth: 2,
-      },
-    ],
-  };
-
-  const optionsProduct = {
-    responsive: true,
-    plugins: {
-      legend: {
-        display: true,
-        position: "top",
-      },
-      title: {
-        display: true,
-        text: "Product",
-      },
-      zoom: {
-        pan: {
-          enabled: true,
-          mode: "x",
-        },
-        zoom: {
-          wheel: {
-            enabled: true,
-          },
-          pinch: {
-            enabled: true,
-          },
-          mode: "x",
-        },
-      },
-    },
-    scales: {
-      x: {
-        title: {
-          display: true,
-          text: "Months",
-        },
-      },
-      y: {
-        title: {
-          display: true,
-          text: "Count",
-        },
-      },
-    },
-  };
-
-  const optionsLead = {
-    responsive: true,
-    plugins: {
-      legend: {
-        display: true,
-        position: "top",
-      },
-      title: {
-        display: true,
-        text: "Customer Leads",
-      },
-      zoom: {
-        pan: {
-          enabled: true,
-          mode: "x",
-        },
-        zoom: {
-          wheel: {
-            enabled: true,
-          },
-          pinch: {
-            enabled: true,
-          },
-          mode: "x",
-        },
-      },
-    },
-    scales: {
-      x: {
-        title: {
-          display: true,
-          text: "Months",
-        },
-      },
-      y: {
-        title: {
-          display: true,
-          text: "Count",
-        },
-      },
-    },
-  };
-
+export default function ActivityChart({ properties, leads, year }) {
   return (
-    <div
-      style={{ margin: "0 auto" }}
-      className="flex justify-around w-full h-96 gap-10 "
-    >
-      <Card className="w-1/2">
-        <h3>Product Chart</h3>
-        <Bar data={lineData} options={optionsProduct} />
-      </Card>
-      <Card className="w-1/2">
-        <h3>Customer Leads Chart</h3>
-        <Bar data={barData} options={optionsLead} />
-      </Card>
+    <div className="activity-chart">
+      <Bar
+        role="img"
+        aria-label={`Monthly property and lead counts for ${year}`}
+        data={{
+          labels: months,
+          datasets: [
+            { label: "Properties", data: monthlyCounts(properties ?? [], year), backgroundColor: "#056455", borderRadius: 5, maxBarThickness: 26 },
+            { label: "Customer leads", data: monthlyCounts(leads ?? [], year), backgroundColor: "#f7bd51", borderRadius: 5, maxBarThickness: 26 },
+          ].filter(({ label }) => label === "Properties" ? properties : leads),
+        }}
+        options={{
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { usePointStyle: true, padding: 20 } } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, suggestedMax: 4, ticks: { precision: 0 }, grid: { color: "#e8eeeb" }, border: { display: false } },
+          },
+        }}
+      />
     </div>
   );
-};
-
-export default MyChartComponent;
+}

@@ -164,7 +164,7 @@ const UpdateSubCategory = ({ params }) => {
         </Breadcrumb.Item>
         <Breadcrumb.Item>Update Product SubCategory</Breadcrumb.Item>
       </Breadcrumb>
-      <div className="max-auto rounded overflow-hidden shadow-lg bg-slate-50 mt-3">
+      <div className="content-surface overflow-hidden mt-3">
         <div className="flex justify-between mr-4 ml-4 mb-4 mt-4">
           <h2 className="text-xl font-bold">Update Sub Category</h2>
           {editModeCode ? (

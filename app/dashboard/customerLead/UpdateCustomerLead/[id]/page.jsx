@@ -146,7 +146,7 @@ const UpdateCustomerLead = ({ params }) => {
             <BreadcrumbItem>Update Customer Lead</BreadcrumbItem>
           </Breadcrumb>
 
-          <div className="max-auto rounded overflow-hidden shadow-lg bg-slate-50 mt-4">
+          <div className="content-surface overflow-hidden mt-4">
             <div className="flex justify-between mr-4 ml-4 mb-4 mt-4">
               <h2 className="text-xl font-bold">Customer Lead Details</h2>
               {!isEditable && (

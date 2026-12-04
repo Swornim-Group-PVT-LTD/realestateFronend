@@ -219,7 +219,7 @@ const UpdateAgent = ({ params }) => {
       {/* <h1 className="text-2xl pt-4 pb-4 text-slate-50 font-extrabold">
                 Update Agent Information
             </h1> */}
-      <div className="max-auto rounded overflow-hidden shadow-lg bg-slate-50 mt-4 pb-4">
+      <div className="content-surface overflow-hidden mt-4 pb-4">
         <div className="flex justify-between  mr-4 ml-4 mb-4 mt-4">
           <h2 className="text-xl font-bold">Agent Details</h2>
           {isEditable ? (

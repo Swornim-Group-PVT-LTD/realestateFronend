@@ -129,7 +129,7 @@ const ProductLists = () => {
   // Function to highlight text
   const highlightText = (text) => {
     if (!searchQuery) return text;
-    const parts = text.split(new RegExp(`(${searchQuery})`, "gi"));
+    const parts = text.split(new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
     return parts.map((part, index) =>
       part.toLowerCase() === searchQuery.toLowerCase() ? (
         <span key={index} className="bg-yellow-200">
@@ -157,11 +157,8 @@ const ProductLists = () => {
       </Breadcrumb>
 
       <div className="mt-4">
-        <Link href="/dashboard/products">
-          <Button className=" text-white shadow-sm">
-            <HiOutlinePlus />
-            &nbsp; Add Product
-          </Button>
+        <Link href="/dashboard/products" className="primary-action">
+          <HiOutlinePlus aria-hidden="true" /> Add property
         </Link>
       </div>
 

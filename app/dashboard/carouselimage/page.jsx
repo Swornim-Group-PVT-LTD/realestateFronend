@@ -132,7 +132,7 @@ const CarouselImage = () => {
         &nbsp; Add Carousel Image
       </Button>
       {formOpen ? (
-        <div className="max-auto rounded overflow-hidden shadow-lg bg-slate-50 mt-4 ">
+        <div className="content-surface overflow-hidden mt-4 ">
           <h1 className="text-base font-semibold leading-7 ml-4 mt-4 text-cyan-600">
             Add Information
           </h1>

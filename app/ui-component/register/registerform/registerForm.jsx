@@ -1,304 +1,83 @@
 "use client";
-import React from "react";
+
 import { useState } from "react";
-import { FileInput, Label, Button, TextInput } from "flowbite-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { MdOutlineApartment } from "react-icons/md";
 import BASE_URL from "../../../urlConfig/urlConfig";
 
-const RegisterForm = () => {
-  const [formData, setFormData] = useState({
-    FirstName: "",
-    LastName: "",
-    Password: "",
-    ConfirmPassword: "",
-    Address: "",
-    ContactNo: "",
-    Email: "",
-    Occupation: "",
-    Post: "",
-    UserName: "",
-    ProfileImg: null,
-    RegRoles: "1",
-    can_view_all_data: true,
-    can_view_all_department: true,
-    IsActive: true,
-    Approved: true,
-  });
+const fields = [
+  ["FirstName", "First name", "text", "given-name", true],
+  ["LastName", "Last name", "text", "family-name"],
+  ["Email", "Email address", "email", "email", true],
+  ["UserName", "Username", "text", "username", true],
+  ["Password", "Password", "password", "new-password", true],
+  ["ConfirmPassword", "Confirm password", "password", "new-password", true],
+  ["Address", "Address", "text", "street-address"],
+  ["ContactNo", "Phone number", "tel", "tel"],
+  ["Occupation", "Occupation", "text", "organization-title"],
+  ["Post", "Post", "text"],
+];
 
+export default function RegisterForm() {
   const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
-  // Handle input change for all form fields
-  const handleInputChange = (event) => {
-    debugger;
-    const { name, value, type } = event.target;
-    console.log(event.target);
-
-    // For file input, use files[0]
-    const inputValue = type === "file" ? event.target.files[0] : value;
-
-    setFormData({ ...formData, [name]: inputValue });
-    console.log(formData);
-  };
-
-  // Handle form submission
-  const handleSubmit = async (event) => {
-    debugger;
+  async function handleSubmit(event) {
     event.preventDefault();
-    const formDataToSend = new FormData(); // Create a new FormData object
+    if (pending) return;
 
-    console.log("data --->", formData);
-    // Append each form field to the FormData object
-    // Object.entries(formData).forEach(([key, value]) => {
-    //   formDataFinal.append(key, value);
-    //   console.log(".....value............",formDataFinal.append(key, value));
-    // });
-    Object.entries(formData).forEach(([key, value]) => {
-      formDataToSend.append(key, value);
-      console.log(".....value............", formDataToSend.append(key, value));
-    });
-
-    console.log(".................", formDataToSend);
-    try {
-      const response = await fetch(`${BASE_URL}/Account`, {
-        method: "POST",
-        body: formDataToSend,
-      });
-      console.log(response);
-      if (response.ok) {
-        console.log("Successfully Uploaded");
-        //alert("Form data submitted successfully");
-        const message = await response.text();
-        console.log(`Your response: ${message}`);
-        alert(`Your response: ${message}`);
-        toast.success("Successfully Registered!", {
-          position: "top-left",
-          autoClose: 30000, // Set duration for the toast notification (in milliseconds)
-        });
-        router.push("/login");
-        // setTimeout(() => {
-        //   router.push("/login"); // Navigate to the login page after 3 seconds
-        // }, 30000); // 3000 milliseconds = 3 seconds;
-      } else {
-        const errorMessage = await response.text();
-        console.error(`Failed to submit form data: ${errorMessage}`);
-        toast.warning("Validation Error", {
-          position: "top-left",
-        });
-        alert(`Failed to submit form data: ${errorMessage}`);
-      }
-    } catch (error) {
-      toast.error("Server Error", {
-        position: "top-left",
-      });
-      console.error("Error:", error);
+    const data = new FormData(event.currentTarget);
+    if (data.get("Password") !== data.get("ConfirmPassword")) {
+      setError("The passwords do not match.");
+      return;
     }
-  };
+
+    for (const [name, value] of Object.entries({
+      RegRoles: "1",
+      can_view_all_data: true,
+      can_view_all_department: true,
+      IsActive: true,
+      Approved: true,
+    })) {
+      data.set(name, String(value));
+    }
+    if (!data.get("ProfileImg")?.size) data.delete("ProfileImg");
+
+    setPending(true);
+    setError("");
+    try {
+      const response = await fetch(`${BASE_URL}/Account`, { method: "POST", body: data });
+      if (response.ok) router.replace("/login");
+      else setError("Registration failed. Check your details and try again.");
+    } catch {
+      setError("Unable to reach the server. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <div className="container mx-auto pt-4 pb-4">
-      <h1 className="text-2xl text-white pt-4 pb-4 font-extrabold">
-        Register Your account
-      </h1>
-      <div className="max-auto rounded overflow-hidden shadow-lg bg-slate-50">
-        <form className="mr-4 ml-4  pt-4 pb-4" onSubmit={handleSubmit}>
-          <div className="space-y-12">
-            <div className="border-b border-gray-900/10 pb-12">
-              <h2 className="text-base font-semibold leading-7 text-gray-900">
-                Personal Information
-              </h2>
-              <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
-                <div className="sm:col-span-3">
-                  <Label htmlFor="firstName" value="First name" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="text"
-                      name="FirstName"
-                      id="FirstName"
-                      autoComplete="FirstName"
-                      value={formData.FirstName}
-                      onChange={handleInputChange}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="sm:col-span-3">
-                  <Label htmlFor="lastName" value="Last name" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="text"
-                      name="LastName"
-                      id="LastName"
-                      autoComplete="LastName"
-                      value={formData.LastName}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-                <div className="sm:col-span-3">
-                  <Label htmlFor="password" value="Password" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="Password"
-                      name="Password"
-                      id="Password"
-                      autoComplete="password"
-                      value={formData.Password}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-                <div className="sm:col-span-3">
-                  <Label htmlFor="retypePassword" value=" Retype Password" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="password"
-                      name="ConfirmPassword"
-                      id="ConfirmPassword"
-                      autoComplete="ConfirmPassword"
-                      value={formData.ConfirmPassword}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-                <div className="sm:col-span-3">
-                  <Label htmlFor="address" value="Address" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="text"
-                      name="Address"
-                      id="Address"
-                      autoComplete="Address"
-                      value={formData.Address}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-                <div className="sm:col-span-3">
-                  <Label htmlFor="email" value="Email address" />
-                  <div className="mt-2">
-                    <TextInput
-                      id="Email"
-                      name="Email"
-                      type="email"
-                      autoComplete="Email"
-                      value={formData.Email}
-                      onChange={handleInputChange}
-                      placeholder="name@abc.com"
-                    />
-                  </div>
-                </div>
-                <div className="sm:col-span-3">
-                  <Label htmlFor="UserName" value="User Name" />
-                  <div className="mt-2">
-                    <TextInput
-                      id="UserName"
-                      name="UserName"
-                      type="text"
-                      autoComplete="UserName"
-                      value={formData.UserName}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-
-                <div className="sm:col-span-3">
-                  <Label htmlFor="phone" value=" Phone Number" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="text"
-                      name="ContactNo"
-                      id="ContactNo"
-                      autoComplete="ContactNo"
-                      value={formData.ContactNo}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-
-                {/* <div className="sm:col-span-2 sm:col-start-1">
-                  <Label htmlFor="city" value="City" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="text"
-                      name="UserName"
-                      id="UserName"
-                      autoComplete="UserName"
-                      value={formData.UserName}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div> */}
-
-                <div className="sm:col-span-2">
-                  <Label htmlFor="occupation" value="Occupation" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="text"
-                      name="Occupation"
-                      id="Occupation"
-                      autoComplete="Occupation"
-                      value={formData.Occupation}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <Label htmlFor="post" value="Post" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="text"
-                      name="Post"
-                      id="Post"
-                      autoComplete="Post"
-                      value={formData.Post}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-                {/* <div className="sm:col-span-3">
-                  <Label htmlFor="username" value="User Name" />
-                  <div className="mt-2">
-                    <TextInput
-                      type="text"
-                      name="userName"
-                      id="userName"
-                      autoComplete="userName"
-                      value={formData.userName}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div> */}
-
-                <div className="sm:col-span-2">
-                  <Label htmlFor="file-upload" value="Upload Image" />
-                  <div className="mt-2">
-                    <FileInput
-                      name="ProfileImg"
-                      id="ProfileImg"
-                      autoComplete="ProfileImg"
-                      accept="image/*"
-                      //value={formData.ProfileImg}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+    <main className="auth-screen">
+      <section className="auth-card auth-card-wide" aria-labelledby="register-heading">
+        <div className="auth-brand"><span className="brand-mark"><MdOutlineApartment aria-hidden="true" /></span> Mero Real Estate</div>
+        <h1 id="register-heading">Create an account</h1>
+        <p className="auth-description">Enter your details to register for the admin workspace.</p>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="register-fields">
+            {fields.map(([name, label, type, autoComplete, required]) => (
+              <label key={name}>{label}
+                <input name={name} type={type} autoComplete={autoComplete} required={required} />
+              </label>
+            ))}
+            <label>Profile photo<input name="ProfileImg" type="file" accept="image/*" /></label>
           </div>
-
-          <div className="mt-6 flex items-center justify-end gap-x-6">
-            <Button color="failure">Cancel </Button>
-            <Button type="submit">Save</Button>
-          </div>
+          {error && <p role="alert" className="auth-error">{error}</p>}
+          <button className="primary-action" type="submit" disabled={pending}>{pending ? "Creating account…" : "Create account"}</button>
         </form>
-      </div>
-      <ToastContainer />
-    </div>
+        <p className="auth-footer">Already registered? <Link href="/login">Sign in</Link></p>
+      </section>
+    </main>
   );
-};
-
-export default RegisterForm;
+}

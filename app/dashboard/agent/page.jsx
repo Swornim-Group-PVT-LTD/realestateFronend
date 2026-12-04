@@ -154,7 +154,7 @@ const AddAgent = () => {
         </Breadcrumb.Item>
         <Breadcrumb.Item>Add Agent</Breadcrumb.Item>
       </Breadcrumb>
-      <div className="max-auto rounded overflow-hidden shadow-lg bg-slate-50 mt-4">
+      <div className="content-surface overflow-hidden mt-4">
         <form className="mr-4 ml-4 pt-4 pb-4" onSubmit={handleSubmit}>
           <div className="space-y-12">
             <div className="border-b border-gray-900/10 pb-12">

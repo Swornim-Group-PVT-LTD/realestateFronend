@@ -183,7 +183,7 @@ const UpdateCarouselImage = ({ params }) => {
         </Breadcrumb.Item>
         <Breadcrumb.Item>Update Carousal Image</Breadcrumb.Item>
       </Breadcrumb>
-      <div className="max-auto rounded overflow-hidden shadow-lg bg-slate-50 mt-4">
+      <div className="content-surface overflow-hidden mt-4">
         {isLoading ? (
           <div className="flex justify-center items-center h-36">
             <Spinner />

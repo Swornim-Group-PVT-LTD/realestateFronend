@@ -126,7 +126,7 @@ const SubCategoryList = forwardRef(({}, ref) => {
   // Function to highlight text
   const highlightText = (text) => {
     if (!searchQuery) return text;
-    const parts = text.split(new RegExp(`(${searchQuery})`, "gi"));
+    const parts = text.split(new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
     return parts.map((part, index) =>
       part.toLowerCase() === searchQuery.toLowerCase() ? (
         <span key={index} className="bg-yellow-200">
@@ -196,7 +196,7 @@ const SubCategoryList = forwardRef(({}, ref) => {
       <div className="container">
         <div>
           <div className="-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto">
-            <div className="inline-block min-w-full shadow-md rounded-lg overflow-hidden">
+            <div className="content-surface inline-block min-w-full overflow-hidden">
               <Table className="min-w-full leading-normal">
                 <Table.Head>
                   <Table.HeadCell onClick={() => handleSort("id")}>
