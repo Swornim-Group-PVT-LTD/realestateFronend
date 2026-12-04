@@ -3,14 +3,8 @@ const nextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: "http",
-        hostname: "localhost",
-        port: "5077",
-        pathname: "/**",
-      },
-      {
         protocol: "https",
-        hostname: "merorealstateapi.ism.com.np",
+        hostname: "realestate.swornimgroup.com.np",
         pathname: "/**",
       },
     ],

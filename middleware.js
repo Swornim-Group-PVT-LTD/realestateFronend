@@ -1,14 +1,8 @@
 import { NextResponse } from "next/server";
-import { NextRequest } from "next/server";
 
 // This function can be marked `async` if using `await` inside
 export async function middleware(request) {
-  debugger;
-  console.log("'middleware executed'");
-  console.log("Cookies:", request.cookies);
-
   const authToken = request.cookies.get("token") || null;
-  console.log("check the token", authToken);
   const loggedInUserAccessPaths =
     request.nextUrl.pathname === "/dashboard" ||
     request.nextUrl.pathname.startsWith("/dashboard/");

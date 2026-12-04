@@ -238,7 +238,7 @@ const OrderList = () => {
 
   const highlightText = (text) => {
     if (!searchQuery) return text;
-    const parts = text.split(new RegExp(`(${searchQuery})`, "gi"));
+    const parts = text.split(new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
     return parts.map((part, index) =>
       part.toLowerCase() === searchQuery.toLowerCase() ? (
         <span key={index} className="bg-yellow-200">

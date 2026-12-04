@@ -157,7 +157,6 @@ const UpdateApplication = ({ params }) => {
   const handleDownload = (filePath, fileName) => {
     const link = document.createElement("a");
     link.href = `${SERVER_URL}${filePath}`; // URL for the file
-    // link.href = `https://merorealstateapi.ism.com.np/ProductThumbnail/2025/02/32f14cd0-5b05-4156-bb27-adf7affea012.png`; // URL for the file
     link.download = fileName || "file"; // Fallback filename
     document.body.appendChild(link);
     link.click();
@@ -185,7 +184,7 @@ const UpdateApplication = ({ params }) => {
             <BreadcrumbItem>Update Application</BreadcrumbItem>
           </Breadcrumb>
 
-          <div className="max-auto rounded overflow-hidden shadow-lg bg-slate-50 mt-4">
+          <div className="content-surface overflow-hidden mt-4">
             <div className="flex justify-between mr-4 ml-4 mb-4 mt-4">
               <h2 className="text-xl font-bold">Application Details</h2>
               {!isEditable && (

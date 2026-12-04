@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { Card, Breadcrumb } from "flowbite-react";
-import { PaperClipIcon } from "@heroicons/react/20/solid";
 import { HiHome } from "react-icons/hi";
 import Image from "next/image";
 import Link from "next/link";
@@ -32,13 +31,13 @@ const UserProfile = () => {
           lastName: cookies.lastName,
         } || "User",
 
-      address: cookies.address || "Confidental",
-      phone: cookies.contactNumber || "Confidental",
-      email: cookies.email || "Confidental",
-      occupation: cookies.occupation || "Confidental",
-      post: cookies.post || "Confidental",
+      address: cookies.address || "—",
+      phone: cookies.contactNumber || "—",
+      email: cookies.email || "—",
+      occupation: cookies.occupation || "—",
+      post: cookies.post || "—",
       profileImagePath:
-        cookies.profileImagePath.replace("~", "") || "No image Preview",
+        (cookies.profileImagePath || "").replace(/^~/, ""),
     });
   }, []);
 
@@ -55,10 +54,9 @@ const UserProfile = () => {
       </Breadcrumb>
       <div className="mt-4">
         <Card className="max-auto">
-          <h1 className="text-2xl text-cyan-600">User Profile</h1>
           <div className="items-start">
             <Image
-              src={`${SERVER_URL}${userinfo.profileImagePath}`}
+              src={userinfo.profileImagePath.startsWith("/") ? `${SERVER_URL}${userinfo.profileImagePath}` : "/noavatar.png"}
               width={200}
               height={200}
               alt="User Profile"
@@ -68,11 +66,8 @@ const UserProfile = () => {
 
           <div className="px-4 sm:px-0">
             <h3 className="text-base font-semibold leading-7 text-cyan-600">
-              Applicant Information
+              Personal information
             </h3>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-cyan-600">
-              Personal details and application.
-            </p>
           </div>
           <div className="mt-6 border-t border-gray-100">
             <dl className="divide-y divide-gray-100">
@@ -121,7 +116,7 @@ const UserProfile = () => {
                   Post
                 </dt>
                 <dd className="mt-1 text-sm leading-6 text-gray-700 sm:col-span-2 sm:mt-0">
-                  Senior
+                  {userinfo.post}
                 </dd>
               </div>
             </dl>

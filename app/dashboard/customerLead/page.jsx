@@ -17,6 +17,7 @@ import { SearchContext } from "../SearchContext";
 
 const CustomerLeads = () => {
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [userData, setUserData] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(5);
@@ -39,10 +40,10 @@ const CustomerLeads = () => {
         }));
         setUserData(processedData);
       } else {
-        console.error("Failed to fetch data");
+        setLoadError(true);
       }
     } catch (error) {
-      console.error("Error:", error);
+      setLoadError(true);
     } finally {
       setIsLoading(false);
     }
@@ -112,7 +113,7 @@ const CustomerLeads = () => {
 
   const highlightText = (text) => {
     if (!searchQuery) return text;
-    const parts = text.split(new RegExp(`(${searchQuery})`, "gi"));
+    const parts = text.split(new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
     return parts.map((part, index) =>
       part.toLowerCase() === searchQuery.toLowerCase() ? (
         <span key={index} className="bg-yellow-200">
@@ -138,7 +139,7 @@ const CustomerLeads = () => {
       <div className="container">
         <div>
           <div className="-mx-4 sm:-mx-8 px-4 sm:px-8 py-4 overflow-x-auto">
-            <div className="inline-block min-w-full shadow-md rounded-lg overflow-hidden">
+            <div className="content-surface inline-block min-w-full overflow-hidden">
               <Table>
                 <Table.Head>
                   <Table.HeadCell onClick={() => handleSort("id")}>
@@ -228,7 +229,7 @@ const CustomerLeads = () => {
                     ) : (
                       <Table.Row>
                         <Table.Cell colSpan={8} className="text-center">
-                          No Items Found
+                          {loadError ? "Customer leads are unavailable." : "No customer leads found."}
                         </Table.Cell>
                       </Table.Row>
                     )}

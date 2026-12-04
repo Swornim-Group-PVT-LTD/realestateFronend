@@ -1,17 +1,14 @@
-import { Inter } from 'next/font/google'
-import '../app/globals.css'
-
-const inter = Inter({ subsets: ['latin'] })
+import "./globals.css";
 
 export const metadata = {
-  title: 'Ism Admin Panel',
-  description: '',
-}
+  title: "Mero Real Estate Admin",
+  description: "Manage real estate listings, leads, and agents.",
+};
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={inter.className}>{children}</body>
+      <body>{children}</body>
     </html>
-  )
+  );
 }

@@ -1,28 +1,21 @@
-import React from "react";
-import { Button } from "flowbite-react";
-import { destroyCookie } from "nookies"; // Import destroyCookie from nookies
-import { useRouter } from "next/navigation"; // Import useRouter from next/router
-import { MdExitToApp } from "react-icons/md"; // Import MdExitToApp from react-icons/md
-import styles from "./logout.module.css";
+"use client";
 
-const Logout = () => {
+import { destroyCookie } from "nookies";
+import { useRouter } from "next/navigation";
+import { MdLogout } from "react-icons/md";
+
+export default function Logout() {
   const router = useRouter();
 
-  const handleLogout = () => {
-    destroyCookie(null, "token");
-    router.push("/login");
-  };
+  function handleLogout() {
+    destroyCookie(null, "token", { path: "/" });
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
-    <div>
-      <form onSubmit={handleLogout}>
-        <Button type="submit" className={styles.logout}>
-          <MdExitToApp className={styles.icon} /> {/* Use MdExitToApp icon */}
-          Logout
-        </Button>
-      </form>
-    </div>
+    <button type="button" onClick={handleLogout}>
+      <MdLogout aria-hidden="true" /> Sign out
+    </button>
   );
-};
-
-export default Logout;
+}

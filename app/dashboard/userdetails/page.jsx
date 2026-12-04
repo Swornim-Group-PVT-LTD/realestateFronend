@@ -6,6 +6,7 @@ import { SearchContext } from "../SearchContext";
 
 const UserDetailsPage = () => {
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [userData, setUserData] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(5);
@@ -32,12 +33,13 @@ const UserDetailsPage = () => {
       const response = await fetch(`${BASE_URL}/User`);
       if (response.ok) {
         const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("Unexpected user list response");
         setUserData(data);
       } else {
-        console.error("Failed to fetch data");
+        setLoadError(true);
       }
     } catch (error) {
-      console.error("Error:", error);
+      setLoadError(true);
     } finally {
       setIsLoading(false);
     }
@@ -45,10 +47,9 @@ const UserDetailsPage = () => {
 
   // Filter the userData based on the search query
   const filteredData = userData.filter(
-    (user) =>
-      user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.id.toLowerCase().includes(searchQuery.toLowerCase())
+    (user) => [user.username, user.email, user.id].some((value) =>
+      String(value ?? "").toLowerCase().includes(searchQuery.toLowerCase())
+    )
   );
 
   const sortedData = filteredData.sort((a, b) => {
@@ -66,7 +67,9 @@ const UserDetailsPage = () => {
     return null;
   };
 
-  const indexOfLastItem = currentPage * itemsPerPage;
+  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
+  const visiblePage = Math.min(currentPage, Math.max(1, totalPages));
+  const indexOfLastItem = visiblePage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = sortedData.slice(indexOfFirstItem, indexOfLastItem);
 
@@ -85,7 +88,7 @@ const UserDetailsPage = () => {
   // Function to highlight text
   const highlightText = (text) => {
     if (!searchQuery) return text;
-    const parts = text.split(new RegExp(`(${searchQuery})`, "gi"));
+    const parts = String(text ?? "").split(new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
     return parts.map((part, index) =>
       part.toLowerCase() === searchQuery.toLowerCase() ? (
         <span key={index} className="bg-yellow-200">
@@ -166,7 +169,7 @@ const UserDetailsPage = () => {
               ) : (
                 <Table.Row>
                   <Table.Cell colSpan={6} className="text-center">
-                    No Items Found
+                    {loadError ? "User records are unavailable." : "No users found."}
                   </Table.Cell>
                 </Table.Row>
               )}
@@ -175,14 +178,14 @@ const UserDetailsPage = () => {
         </Table>
       </div>
 
-      <div className="flex justify-end mt-4">
+      {sortedData.length > itemsPerPage && <div className="flex justify-end mt-4">
         <Pagination
-          currentPage={currentPage}
-          totalPages={Math.ceil(sortedData.length / itemsPerPage)}
+          currentPage={visiblePage}
+          totalPages={totalPages}
           onPageChange={setCurrentPage}
           showIcons
         />
-      </div>
+      </div>}
     </div>
   );
 };
