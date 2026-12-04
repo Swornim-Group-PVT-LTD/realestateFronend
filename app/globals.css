@@ -39,7 +39,16 @@ button:enabled, select:enabled { cursor: pointer; }
   font-size: .95rem;
   font-weight: 750;
 }
-.workspace-brand { padding: 17px 15px; border-bottom: 1px solid rgb(255 255 255 / 12%); }
+.workspace-sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 64px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+}
+.workspace-sidebar-header .workspace-menu { border: 1px solid rgb(255 255 255 / 14%); }
 .workspace-brand small { display: block; margin-top: 2px; color: #aac5be; font-size: .72rem; font-weight: 500; }
 .brand-mark {
   display: grid;
@@ -138,7 +147,25 @@ button:enabled, select:enabled { cursor: pointer; }
 }
 .workspace-search + .workspace-account { margin-left: 0; }
 .workspace-header :focus-visible, .workspace-sidebar :focus-visible { outline-color: var(--amber); }
-.workspace-menu, .workspace-overlay { display: none; }
+.workspace-menu {
+  display: grid;
+  flex: 0 0 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 23px;
+}
+.workspace-menu:hover { background: rgb(255 255 255 / 10%); }
+.workspace-menu-mobile, .workspace-overlay { display: none; }
+@media (min-width: 768px) {
+  .sidebar-collapsed .workspace-sidebar { width: 68px; }
+  .sidebar-collapsed .workspace-body { margin-left: 68px; }
+  .sidebar-collapsed .workspace-sidebar-header { justify-content: center; }
+  .sidebar-collapsed :is(.workspace-brand, .nav-label, .nav-group p) { display: none; }
+  .sidebar-collapsed :is(.workspace-nav, .workspace-signout) { padding-inline: 9px; }
+  .sidebar-collapsed :is(.nav-group a, .workspace-signout button) { justify-content: center; }
+  .sidebar-collapsed .nav-group + .nav-group { margin-top: 9px; }
+}
 .workspace-main { max-width: 1600px; margin: 0 auto; padding: 26px clamp(16px, 3vw, 38px) 40px; }
 .workspace-main > .container { max-width: none; }
 .overview { display: grid; gap: 20px; }
@@ -273,7 +300,8 @@ button:enabled, select:enabled { cursor: pointer; }
   .workspace-overlay { display: block; position: fixed; inset: 64px 0 0; z-index: 19; background: rgb(8 44 40 / 45%); }
   .workspace-header { z-index: 35; gap: 9px; }
   .workspace-sidebar { top: 64px; }
-  .workspace-menu { display: grid; flex: 0 0 36px; height: 36px; place-items: center; font-size: 23px; }
+  .workspace-menu-desktop { display: none; }
+  .workspace-menu-mobile { display: grid; }
   .workspace-header-title { margin-right: auto; }
   .workspace-search { max-width: 210px; margin-left: 0; }
   .workspace-account span:last-child { display: none; }
