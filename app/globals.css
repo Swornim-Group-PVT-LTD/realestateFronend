@@ -39,7 +39,16 @@ button:enabled, select:enabled { cursor: pointer; }
   font-size: .95rem;
   font-weight: 750;
 }
-.workspace-brand { padding: 17px 15px; border-bottom: 1px solid rgb(255 255 255 / 12%); }
+.workspace-sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 64px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+}
+.workspace-sidebar-header .workspace-menu { border: 1px solid rgb(255 255 255 / 14%); }
 .workspace-brand small { display: block; margin-top: 2px; color: #aac5be; font-size: .72rem; font-weight: 500; }
 .brand-mark {
   display: grid;
@@ -149,8 +158,13 @@ button:enabled, select:enabled { cursor: pointer; }
 .workspace-menu:hover { background: rgb(255 255 255 / 10%); }
 .workspace-menu-mobile, .workspace-overlay { display: none; }
 @media (min-width: 768px) {
-  .sidebar-hidden .workspace-sidebar { display: none; }
-  .sidebar-hidden .workspace-body { margin-left: 0; }
+  .sidebar-collapsed .workspace-sidebar { width: 68px; }
+  .sidebar-collapsed .workspace-body { margin-left: 68px; }
+  .sidebar-collapsed .workspace-sidebar-header { justify-content: center; }
+  .sidebar-collapsed :is(.workspace-brand, .nav-label, .nav-group p) { display: none; }
+  .sidebar-collapsed :is(.workspace-nav, .workspace-signout) { padding-inline: 9px; }
+  .sidebar-collapsed :is(.nav-group a, .workspace-signout button) { justify-content: center; }
+  .sidebar-collapsed .nav-group + .nav-group { margin-top: 9px; }
 }
 .workspace-main { max-width: 1600px; margin: 0 auto; padding: 26px clamp(16px, 3vw, 38px) 40px; }
 .workspace-main > .container { max-width: none; }
