@@ -1,12 +1,12 @@
 import { useEffect, useState, forwardRef, useImperativeHandle, useContext } from "react";
 import { Modal, Spinner, Button } from "flowbite-react";
-import { MdOutlineImage, MdOutlineEdit, MdOutlineVisibility } from "react-icons/md";
+import { MdOutlineImage, MdOutlineEdit, MdOutlineVisibility, MdOutlineDelete } from "react-icons/md";
 import Image from "next/image";
 import Link from "next/link";
 import apiFetch from "@/app/urlConfig/apiFetch";
 import BASE_URL from "../../../urlConfig/urlConfig";
 import SERVER_URL from "../../../urlConfig/serverUrl";
-import { Pagination } from "@/app/ui-component/dashboard/table/table";
+import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
 import { SearchContext } from "../../SearchContext";
 import styles from "../carousel.module.css";
 
@@ -43,17 +43,19 @@ function SlideImage({ slide, large = false }) {
   />;
 }
 
-const ImageDetailsList = forwardRef(function ImageDetailsList(_, ref) {
+const ImageDetailsList = forwardRef(function ImageDetailsList({ view = "gallery" }, ref) {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState("");
   const [preview, setPreview] = useState(null);
-  const [statusSlide, setStatusSlide] = useState(null);
+  const [change, setChange] = useState(null);
   const [updating, setUpdating] = useState(false);
-  const [statusError, setStatusError] = useState(false);
+  const [changeError, setChangeError] = useState(false);
   const { searchQuery, setSearchQuery } = useContext(SearchContext);
+  const tableView = view === "table";
+  const deleting = change?.action === "delete";
 
   async function fetchData(signal) {
     setLoading(true);
@@ -63,7 +65,7 @@ const ImageDetailsList = forwardRef(function ImageDetailsList(_, ref) {
       if (!response.ok) throw new Error("Unable to load images");
       const result = await response.json();
       if (!Array.isArray(result)) throw new Error("Unexpected image list");
-      if (!signal?.aborted) setImages(result);
+      if (!signal?.aborted) setImages(result.filter((slide) => slide.deleted !== true));
     } catch {
       if (!signal?.aborted) setLoadError(true);
     } finally {
@@ -89,40 +91,65 @@ const ImageDetailsList = forwardRef(function ImageDetailsList(_, ref) {
   const visiblePage = Math.min(page, Math.max(1, totalPages));
   const visible = results.slice((visiblePage - 1) * pageSize, visiblePage * pageSize);
 
-  async function updateStatus() {
-    if (updating || !statusSlide) return;
+  function requestChange(slide, action) {
+    setChangeError(false);
+    setChange({ slide, action });
+  }
+
+  async function confirmChange() {
+    if (updating || !change) return;
     setUpdating(true);
-    setStatusError(false);
+    setChangeError(false);
     try {
-      const details = await apiFetch(`${updateUrl}?id=${encodeURIComponent(statusSlide.id)}`);
-      if (!details.ok) throw new Error("Unable to load current status");
-      const { status } = await details.json();
-      const { id, imagePath, imageName, caruoselTitle, caruoselDescription, caruoselLink, deleted } = statusSlide;
-      const nextStatus = status !== true;
+      const details = await apiFetch(`${updateUrl}?id=${encodeURIComponent(change.slide.id)}`);
+      if (!details.ok) throw new Error("Unable to load slide details");
+
+      const { id, imagePath, imageName, caruoselTitle, caruoselDescription, caruoselLink, status, deleted } = await details.json();
+      if (String(id) !== String(change.slide.id)) throw new Error("Unexpected slide details");
       const response = await apiFetch(updateUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, imagePath: imagePath?.replace(/~/g, ""), imageName, caruoselTitle, caruoselDescription, caruoselLink, status: nextStatus, deleted }),
+        body: JSON.stringify({
+          id,
+          imagePath: imagePath?.replace(/^~/, ""),
+          imageName,
+          caruoselTitle,
+          caruoselDescription,
+          caruoselLink,
+          status: deleting ? status : status !== true,
+          deleted: deleting ? true : deleted,
+        }),
       });
-      if (!response.ok) throw new Error("Unable to update status");
-      setStatusSlide(null);
+      if (!response.ok) throw new Error("Unable to update slide");
+      if (deleting) setImages((previous) => previous.filter((slide) => String(slide.id) !== String(id)));
+      setChange(null);
       await fetchData();
     } catch {
-      setStatusError(true);
+      setChangeError(true);
     } finally {
       setUpdating(false);
     }
+  }
+
+  function renderStatus(slide, title) {
+    const active = slide.status === true;
+    return (
+      <button type="button" role="switch" aria-label={`Active status for ${title}`} aria-checked={active}
+        className={styles.status} onClick={() => requestChange(slide, "status")}>
+        <span aria-hidden="true" /> {active ? "Active" : "Inactive"}
+      </button>
+    );
   }
 
   return (
     <section className={styles.library} aria-labelledby="slide-library-title">
       <header className={styles.libraryHeading}>
         <div>
-          <h2 id="slide-library-title">Slide library</h2>
-          {!loading && !loadError && <p role="status">{results.length} {query ? "matching " : ""}{results.length === 1 ? "slide" : "slides"}</p>}
+          <h2 id="slide-library-title">{tableView ? "Slides" : "Slide library"}</h2>
+          {!tableView && !loading && !loadError && <p role="status">{results.length} {query ? "matching " : ""}{results.length === 1 ? "slide" : "slides"}</p>}
         </div>
         <div className={styles.libraryControls}>
-          {query && <button type="button" className={styles.secondary} onClick={() => { setSearchQuery(""); setPage(1); }}>Show all</button>}
+          {!tableView && query && <button type="button" className={styles.secondary} onClick={() => { setSearchQuery(""); setPage(1); }}>Show all</button>}
           <label>Sort by
             <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
               {sorting.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
@@ -138,11 +165,56 @@ const ImageDetailsList = forwardRef(function ImageDetailsList(_, ref) {
           <p role="alert">The slide library could not be loaded.</p>
           <button type="button" className={styles.secondary} onClick={() => fetchData()}>Retry</button>
         </div>
+      ) : tableView ? (
+        <Table label="Carousel slides" resultCount={results.length}>
+          <Table.Head>
+            <Table.HeadCell>Image</Table.HeadCell>
+            <Table.HeadCell>Title</Table.HeadCell>
+            <Table.HeadCell>Destination</Table.HeadCell>
+            <Table.HeadCell>Status</Table.HeadCell>
+            <Table.HeadCell>Actions</Table.HeadCell>
+          </Table.Head>
+          <Table.Body>
+            {visible.length ? visible.map((slide) => {
+              const title = slide.caruoselTitle || "Untitled slide";
+              return (
+                <Table.Row key={slide.id}>
+                  <Table.Cell>
+                    <button type="button" className={styles.thumbnail} onClick={() => setPreview(slide)} aria-label={`Preview ${title}`}>
+                      <SlideImage key={slide.imagePath} slide={slide} />
+                    </button>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <strong>{title}</strong>
+                    {slide.imageName && <small className={styles.filename}>{slide.imageName}</small>}
+                  </Table.Cell>
+                  <Table.Cell>{slide.caruoselLink || "—"}</Table.Cell>
+                  <Table.Cell>{renderStatus(slide, title)}</Table.Cell>
+                  <Table.Cell>
+                    <div className={styles.tableActions}>
+                      <Link className="admin-table-action" href={`/dashboard/carouselimage/updateCarouselImage/${slide.id}`}
+                        aria-label={`Edit ${title}`} title="Edit slide">
+                        <MdOutlineEdit aria-hidden="true" />
+                      </Link>
+                      <button type="button" className={`admin-table-action ${styles.deleteAction}`}
+                        aria-label={`Delete ${title}`} title="Delete slide" onClick={() => requestChange(slide, "delete")}>
+                        <MdOutlineDelete aria-hidden="true" />
+                      </button>
+                    </div>
+                  </Table.Cell>
+                </Table.Row>
+              );
+            }) : (
+              <Table.Row>
+                <Table.Cell colSpan={5}>{query ? "No matching slides" : "No slides yet"}</Table.Cell>
+              </Table.Row>
+            )}
+          </Table.Body>
+        </Table>
       ) : visible.length ? (
         <div className={styles.grid}>
           {visible.map((slide) => {
             const title = slide.caruoselTitle || "Untitled slide";
-            const active = slide.status === true;
             return (
               <article className={styles.card} key={slide.id}>
                 <button type="button" className={styles.cardImage} onClick={() => setPreview(slide)} aria-label={`Preview ${title}`}>
@@ -155,10 +227,7 @@ const ImageDetailsList = forwardRef(function ImageDetailsList(_, ref) {
                   {slide.caruoselLink && <p className={styles.destination} title={slide.caruoselLink}>{slide.caruoselLink}</p>}
                 </div>
                 <footer className={styles.cardActions}>
-                  <button type="button" role="switch" aria-label={`Active status for ${title}`} aria-checked={active}
-                    className={styles.status} onClick={() => { setStatusError(false); setStatusSlide(slide); }}>
-                    <span aria-hidden="true" /> {active ? "Active" : "Inactive"}
-                  </button>
+                  {renderStatus(slide, title)}
                   <Link className={styles.secondary} href={`/dashboard/carouselimage/updateCarouselImage/${slide.id}`} aria-label={`Edit ${title}`}>
                     <MdOutlineEdit aria-hidden="true" /> Edit
                   </Link>
@@ -184,15 +253,19 @@ const ImageDetailsList = forwardRef(function ImageDetailsList(_, ref) {
         </Modal.Body>
       </Modal>
 
-      <Modal show={Boolean(statusSlide)} onClose={() => { if (!updating) setStatusSlide(null); }}>
-        <Modal.Header>{statusSlide?.status === true ? "Deactivate slide?" : "Activate slide?"}</Modal.Header>
+      <Modal show={Boolean(change)} onClose={() => { if (!updating) setChange(null); }}>
+        <Modal.Header>{deleting ? "Delete slide?" : change?.slide.status === true ? "Deactivate slide?" : "Activate slide?"}</Modal.Header>
         <Modal.Body>
-          <p>{statusSlide?.status === true ? "This slide will be hidden from the carousel." : "This slide will be visible in the carousel."}</p>
-          {statusError && <p className={styles.error} role="alert">Status could not be updated. Try again.</p>}
+          <p>{deleting
+            ? `“${change?.slide.caruoselTitle || "Untitled slide"}” will be removed from the carousel and the slide list.`
+            : change?.slide.status === true ? "This slide will be hidden from the carousel." : "This slide will be visible in the carousel."}</p>
+          {changeError && <p className={styles.error} role="alert">{deleting ? "The slide could not be deleted. Try again." : "Status could not be updated. Try again."}</p>}
         </Modal.Body>
         <Modal.Footer>
-          <Button disabled={updating} onClick={updateStatus}>{updating ? "Updating…" : "Confirm"}</Button>
-          <Button color="gray" disabled={updating} onClick={() => setStatusSlide(null)}>Cancel</Button>
+          <Button color={deleting ? "failure" : "info"} disabled={updating} onClick={confirmChange}>
+            {updating ? "Saving…" : deleting ? "Delete slide" : "Confirm"}
+          </Button>
+          <Button color="gray" disabled={updating} onClick={() => setChange(null)}>Cancel</Button>
         </Modal.Footer>
       </Modal>
     </section>

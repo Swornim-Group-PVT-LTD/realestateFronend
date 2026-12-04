@@ -232,3 +232,33 @@
 @media (max-width: 700px) {
   .slideGrid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.heroLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 9px;
+  font-size: .85rem;
+  font-weight: 680;
+}
+.heroLink:hover { background: rgb(255 255 255 / 12%); }
+.heroLink:focus-visible { outline-color: var(--amber); }
+.thumbnail {
+  position: relative;
+  display: grid;
+  width: 86px;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  border-radius: 7px;
+  background: #e7f0ec;
+  color: #4f7d6e;
+}
+.thumbnail img { object-fit: cover; }
+.thumbnail .placeholder { font-size: 23px; }
+.filename { display: block; margin-top: 3px; color: var(--muted); }
+.tableActions { display: inline-flex; gap: 3px; }
+.deleteAction { color: #b93443; }
+.deleteAction:hover { color: #9b2533; background: #fbe8ea; }

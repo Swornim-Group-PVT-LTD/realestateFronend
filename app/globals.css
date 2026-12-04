@@ -518,3 +518,8 @@ button:enabled, select:enabled { cursor: pointer; }
 
 .page-title { margin-bottom: 15px; font-size: clamp(1.55rem, 3vw, 2rem); font-weight: 770; letter-spacing: -.035em; }
 .chart-note { color: var(--muted); font-size: .83rem; text-align: center; margin-top: 8px; }
+
+.nav-submenu { margin: 3px 0 0 12px; padding-left: 6px; border-left: 1px solid rgb(255 255 255 / 17%); }
+@media (min-width: 768px) {
+  .sidebar-collapsed .nav-submenu { margin-left: 0; padding-left: 0; border: 0; }
+}
