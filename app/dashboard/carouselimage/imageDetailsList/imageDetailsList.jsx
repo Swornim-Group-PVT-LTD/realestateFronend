@@ -1,3 +1,4 @@
+import apiFetch from "@/app/urlConfig/apiFetch";
 import {
   useEffect,
   useState,
@@ -54,7 +55,7 @@ const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
   const fetchData = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch(`${BASE_URL}/Caruosel/CaruoselList`);
+      const response = await apiFetch(`${BASE_URL}/Caruosel/CaruoselList`);
       if (response.ok) {
         const data = await response.json();
         const processedData = data.map((image) => ({
@@ -75,7 +76,7 @@ const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
 
   const fetchDataForStatus = async (id) => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${BASE_URL}/Caruosel/CaruoselInfoUpdate?id=${id}`
       );
       if (response.ok) {
@@ -148,7 +149,7 @@ const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
         (image) => image.id === currentImageId
       );
 
-      const response = await fetch(`${BASE_URL}/Caruosel/CaruoselInfoUpdate`, {
+      const response = await apiFetch(`${BASE_URL}/Caruosel/CaruoselInfoUpdate`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

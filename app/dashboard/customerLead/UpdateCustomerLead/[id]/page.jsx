@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -47,7 +48,7 @@ const UpdateCustomerLead = ({ params }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(`${BASE_URL}/Lead/UpdateLead?id=${id}`);
+        const response = await apiFetch(`${BASE_URL}/Lead/UpdateLead?id=${id}`);
         if (response.ok) {
           const data = await response.json();
           console.log("here i am", data);
@@ -80,7 +81,7 @@ const UpdateCustomerLead = ({ params }) => {
     const updatedFormData = { ...formData, deleted: true };
     setFormData(updatedFormData);
     try {
-      const response = await fetch(`${BASE_URL}/Lead/UpdateLead`, {
+      const response = await apiFetch(`${BASE_URL}/Lead/UpdateLead`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -102,7 +103,7 @@ const UpdateCustomerLead = ({ params }) => {
 
   const handleSubmit = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/Lead/UpdateLead`, {
+      const response = await apiFetch(`${BASE_URL}/Lead/UpdateLead`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

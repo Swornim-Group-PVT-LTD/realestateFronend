@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useEffect, useState, useContext } from "react";
 import { Table, Pagination, Spinner } from "flowbite-react";
 import BASE_URL from "../../urlConfig/urlConfig";
@@ -30,7 +32,7 @@ const UserDetailsPage = () => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/User`);
+      const response = await apiFetch(`${BASE_URL}/User`);
       if (response.ok) {
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error("Unexpected user list response");
@@ -102,6 +104,7 @@ const UserDetailsPage = () => {
 
   return (
     <div className="container">
+      <Link href="/dashboard/userdetails/create">Create an account</Link>
       <div className="py-4 overflow-x-auto">
         <Table>
           <Table.Head>

@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useState, useEffect, useContext } from "react";
 import {
   Button,
@@ -31,7 +32,7 @@ const CustomerLeads = () => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/Lead/leadList`);
+      const response = await apiFetch(`${BASE_URL}/Lead/leadList`);
       if (response.ok) {
         const data = await response.json();
         const processedData = data.map((leadList) => ({

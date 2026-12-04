@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import React, { useState, useEffect, useContext } from "react";
 import {
   Button,
@@ -29,7 +30,7 @@ const Application = () => {
 
   const fetchData = async () => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${BASE_URL}/ApplicationForm/ApplicationFormList`
       );
       if (response.ok) {

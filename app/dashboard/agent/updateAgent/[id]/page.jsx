@@ -1,4 +1,5 @@
 "use client";
+import apiFetch from "@/app/urlConfig/apiFetch";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -50,7 +51,7 @@ const UpdateAgent = ({ params }) => {
 
   const fetchData = useCallback(async () => {
     try {
-      const response = await fetch(`${BASE_URL}/Agent/UpdateAgents?id=${id}`);
+      const response = await apiFetch(`${BASE_URL}/Agent/UpdateAgents?id=${id}`);
       if (response.ok) {
         const data = await response.json();
         console.log(data);
@@ -127,7 +128,7 @@ const UpdateAgent = ({ params }) => {
     const updatedFormData = { ...formData, deleted: true };
     setFormData(updatedFormData);
     try {
-      const response = await fetch(`${BASE_URL}/Agent/UpdateAgents`, {
+      const response = await apiFetch(`${BASE_URL}/Agent/UpdateAgents`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -168,7 +169,7 @@ const UpdateAgent = ({ params }) => {
       formDataToSend.append(key, value);
     });
     try {
-      const response = await fetch(`${BASE_URL}/Agent/UpdateAgents`, {
+      const response = await apiFetch(`${BASE_URL}/Agent/UpdateAgents`, {
         method: "POST",
         body: formDataToSend,
       });
