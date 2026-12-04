@@ -13,7 +13,6 @@ const pageTitles = {
   category: "Categories",
   updateCatagory: "Edit category",
   updateSubCategoryList: "Edit subcategory",
-  carouselimage: "Carousel images",
   updateCarouselImage: "Edit carousel image",
   customerLead: "Customer leads",
   UpdateCustomerLead: "Edit customer lead",

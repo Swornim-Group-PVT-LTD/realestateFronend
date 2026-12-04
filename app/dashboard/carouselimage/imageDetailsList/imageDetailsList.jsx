@@ -1,400 +1,201 @@
-import apiFetch from "@/app/urlConfig/apiFetch";
-import {
-  useEffect,
-  useState,
-  forwardRef,
-  useImperativeHandle,
-  useContext,
-} from "react";
-import { useRouter } from "next/navigation";
-import {
-  Badge,
-  Modal,
-  Button,
-  Spinner,
-  Tooltip,
-  ToggleSwitch,
-} from "flowbite-react";
-import Table, { Pagination } from "@/app/ui-component/dashboard/table/table";
-import { ToastContainer, toast } from "react-toastify";
-import { HiOutlinePencilAlt, HiOutlineEye } from "react-icons/hi";
-import "react-toastify/dist/ReactToastify.css";
-import Link from "next/link";
+import { useEffect, useState, forwardRef, useImperativeHandle, useContext } from "react";
+import { Modal, Spinner, Button } from "flowbite-react";
+import { MdOutlineImage, MdOutlineEdit, MdOutlineVisibility } from "react-icons/md";
 import Image from "next/image";
+import Link from "next/link";
+import apiFetch from "@/app/urlConfig/apiFetch";
 import BASE_URL from "../../../urlConfig/urlConfig";
 import SERVER_URL from "../../../urlConfig/serverUrl";
-
+import { Pagination } from "@/app/ui-component/dashboard/table/table";
 import { SearchContext } from "../../SearchContext";
+import styles from "../carousel.module.css";
 
-const ImageDetailsList = forwardRef(function ImageDetailsList({}, ref) {
-  const [carouselImageList, setCarouselImageList] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(5);
-  const [sortBy, setSortBy] = useState(null);
-  const [sortOrder, setSortOrder] = useState("asc");
-  const [selectedRow, setSelectedRow] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [openModal, setOpenModal] = useState(false);
-  const [currentImageId, setCurrentImageId] = useState(null);
+const listUrl = `${BASE_URL}/Caruosel/CaruoselList`;
+const updateUrl = `${BASE_URL}/Caruosel/CaruoselInfoUpdate`;
+const pageSize = 6;
+const sorting = [
+  ["", "Default order"],
+  ["caruoselTitle", "Title A–Z"],
+  ["imageName", "Filename A–Z"],
+];
 
-  const { searchQuery } = useContext(SearchContext);
+function imageSource(path) {
+  if (!path) return null;
+  try {
+    const url = new URL(path.replace(/^~/, ""), `${SERVER_URL}/`);
+    return url.origin === new URL(SERVER_URL).origin ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
-  const router = useRouter();
+function SlideImage({ slide, large = false }) {
+  const source = imageSource(slide.imagePath);
+  const [failed, setFailed] = useState(false);
+  if (!source || failed) return <MdOutlineImage className={styles.placeholder} aria-label="Image unavailable" role="img" />;
 
-  // For refreshing list
-  useImperativeHandle(ref, () => ({
-    fetchData,
-  }));
+  return <Image
+    src={source}
+    alt={large ? slide.caruoselTitle || "Carousel slide" : ""}
+    fill
+    sizes={large ? "(max-width: 768px) 100vw, 650px" : "(max-width: 768px) 100vw, 360px"}
+    onError={() => setFailed(true)}
+  />;
+}
+
+const ImageDetailsList = forwardRef(function ImageDetailsList(_, ref) {
+  const [images, setImages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [page, setPage] = useState(1);
+  const [sort, setSort] = useState("");
+  const [preview, setPreview] = useState(null);
+  const [statusSlide, setStatusSlide] = useState(null);
+  const [updating, setUpdating] = useState(false);
+  const [statusError, setStatusError] = useState(false);
+  const { searchQuery, setSearchQuery } = useContext(SearchContext);
+
+  async function fetchData(signal) {
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const response = await apiFetch(listUrl, { signal });
+      if (!response.ok) throw new Error("Unable to load images");
+      const result = await response.json();
+      if (!Array.isArray(result)) throw new Error("Unexpected image list");
+      if (!signal?.aborted) setImages(result);
+    } catch {
+      if (!signal?.aborted) setLoadError(true);
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }
+
+  useImperativeHandle(ref, () => ({ fetchData }));
 
   useEffect(() => {
-    fetchData();
+    const controller = new AbortController();
+    fetchData(controller.signal);
+    return () => controller.abort();
   }, []);
 
-  const fetchData = async () => {
+  const query = searchQuery.trim().toLowerCase();
+  const results = images.filter((image) => [
+    image.caruoselTitle, image.imageName, image.caruoselLink, image.status === true ? "Active" : "Inactive",
+  ].some((field) => String(field ?? "").toLowerCase().includes(query)));
+
+  if (sort) results.sort((a, b) => String(a[sort] ?? "").localeCompare(String(b[sort] ?? ""), undefined, { sensitivity: "base" }));
+  const totalPages = Math.ceil(results.length / pageSize);
+  const visiblePage = Math.min(page, Math.max(1, totalPages));
+  const visible = results.slice((visiblePage - 1) * pageSize, visiblePage * pageSize);
+
+  async function updateStatus() {
+    if (updating || !statusSlide) return;
+    setUpdating(true);
+    setStatusError(false);
     try {
-      setIsLoading(true);
-      const response = await apiFetch(`${BASE_URL}/Caruosel/CaruoselList`);
-      if (response.ok) {
-        const data = await response.json();
-        const processedData = data.map((image) => ({
-          ...image,
-          imagePath: image.imagePath.replace(/~/g, ""),
-          isActive: image.status === true,
-        }));
-        setCarouselImageList(processedData);
-      } else {
-        console.error("Failed to fetch data");
-      }
-    } catch (error) {
-      console.error("Error:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const fetchDataForStatus = async (id) => {
-    try {
-      const response = await apiFetch(
-        `${BASE_URL}/Caruosel/CaruoselInfoUpdate?id=${id}`
-      );
-      if (response.ok) {
-        const data = await response.json();
-        return data.status === true;
-      } else {
-        console.error("Failed to fetch data");
-      }
-    } catch (error) {
-      console.error("Error:", error);
-    }
-  };
-
-  const handleSort = (key) => {
-    const order = sortBy === key && sortOrder === "asc" ? "desc" : "asc";
-    const sortedData = [...carouselImageList].sort((a, b) => {
-      if (a[key] < b[key]) {
-        return order === "asc" ? -1 : 1;
-      }
-      if (a[key] > b[key]) {
-        return order === "asc" ? 1 : -1;
-      }
-      return 0;
-    });
-    setCarouselImageList(sortedData);
-    setSortBy(key);
-    setSortOrder(order);
-  };
-
-  const filteredData = carouselImageList.filter((image) => {
-    const query = searchQuery.toLowerCase();
-    const isActiveSearch = "active".includes(query)
-      ? true
-      : "inactive".includes(query)
-      ? false
-      : null;
-
-    return (
-      image.caruoselTitle.toLowerCase().includes(query) ||
-      image.imageName.toLowerCase().includes(query) ||
-      image.caruoselLink.toLowerCase().includes(query) ||
-      (isActiveSearch !== null ? image.isActive === isActiveSearch : false)
-    );
-  });
-
-  const getSortIcon = (key) => {
-    if (sortBy === key) {
-      return sortOrder === "asc" ? <span>&uarr;</span> : <span>&darr;</span>;
-    }
-    return null;
-  };
-
-  const handleViewImage = (image) => {
-    setSelectedRow(image);
-    setIsModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-  };
-
-  const handleImageChange = async () => {
-    if (currentImageId === null) return;
-
-    try {
-      const currentStatus = await fetchDataForStatus(currentImageId);
-      const updatedStatus = !currentStatus;
-
-      const imageToUpdate = carouselImageList.find(
-        (image) => image.id === currentImageId
-      );
-
-      const response = await apiFetch(`${BASE_URL}/Caruosel/CaruoselInfoUpdate`, {
+      const details = await apiFetch(`${updateUrl}?id=${encodeURIComponent(statusSlide.id)}`);
+      if (!details.ok) throw new Error("Unable to load current status");
+      const { status } = await details.json();
+      const { id, imagePath, imageName, caruoselTitle, caruoselDescription, caruoselLink, deleted } = statusSlide;
+      const nextStatus = status !== true;
+      const response = await apiFetch(updateUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          id: imageToUpdate.id,
-          imagePath: imageToUpdate.imagePath,
-          imageName: imageToUpdate.imageName,
-          caruoselTitle: imageToUpdate.caruoselTitle,
-          caruoselDescription: imageToUpdate.caruoselDescription,
-          caruoselLink: imageToUpdate.caruoselLink,
-          status: updatedStatus,
-          deleted: imageToUpdate.deleted,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, imagePath: imagePath?.replace(/~/g, ""), imageName, caruoselTitle, caruoselDescription, caruoselLink, status: nextStatus, deleted }),
       });
-      if (response.ok) {
-        alert("updated");
-        fetchData(); // Refresh data
-        setOpenModal(false);
-      } else {
-        toast.error("Failed to update status.");
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      toast.error("An error occurred while updating status.");
+      if (!response.ok) throw new Error("Unable to update status");
+      setStatusSlide(null);
+      await fetchData();
+    } catch {
+      setStatusError(true);
+    } finally {
+      setUpdating(false);
     }
-  };
-
-  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
-  const visiblePage = Math.min(currentPage, Math.max(1, totalPages));
-  const indexOfLastItem = visiblePage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = filteredData.slice(indexOfFirstItem, indexOfLastItem);
-
-  const getSerialNumber = (index) => {
-    if (sortBy == "id") {
-      const totalItems = currentItems.length;
-      if (sortOrder === "asc") {
-        return indexOfFirstItem + index + 1;
-      } else {
-        return totalItems - indexOfFirstItem - index;
-      }
-    }
-
-    return indexOfFirstItem + index + 1;
-  };
-
-  // Function to highlight text
-  const highlightText = (text) => {
-    if (!searchQuery) return text;
-    const parts = text.split(new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
-    return parts.map((part, index) =>
-      part.toLowerCase() === searchQuery.toLowerCase() ? (
-        <span key={index} className="bg-yellow-200">
-          {part}
-        </span>
-      ) : (
-        part
-      )
-    );
-  };
+  }
 
   return (
-    <div className="">
-      <div className="container">
+    <section className={styles.library} aria-labelledby="slide-library-title">
+      <header className={styles.libraryHeading}>
         <div>
-          <div className="py-4">
-            <div className="min-w-0">
-              <Table label="Carousel images" resultCount={isLoading ? undefined : filteredData.length}>
-                <Table.Head>
-                  <Table.HeadCell onClick={() => handleSort("id")}>
-                    {getSortIcon("id")} SN
-                  </Table.HeadCell>
-                  <Table.HeadCell onClick={() => handleSort("caruoselTitle")}>
-                    {getSortIcon("caruoselTitle")} Title
-                  </Table.HeadCell>
-                  <Table.HeadCell onClick={() => handleSort("imageName")}>
-                    {getSortIcon("imageName")} Image
-                  </Table.HeadCell>
-                  <Table.HeadCell>Link</Table.HeadCell>
-                  <Table.HeadCell>Status</Table.HeadCell>
-                  <Table.HeadCell>Update Status</Table.HeadCell>
-                  <Table.HeadCell>Action</Table.HeadCell>
-                </Table.Head>
-
-                {isLoading ? (
-                  <Table.Body>
-                    <Table.Row className="col-span-4">
-                      <Table.Cell colSpan={7}>
-                        <div className="flex justify-center items-center h-36">
-                          <Spinner />
-                        </div>
-                      </Table.Cell>
-                    </Table.Row>
-                  </Table.Body>
-                ) : (
-                  <Table.Body>
-                    {currentItems.length > 0 ? (
-                      currentItems.map((image, index) => (
-                        <Table.Row key={image.id}>
-                          <Table.Cell>
-                            {indexOfFirstItem + index + 1}
-                          </Table.Cell>
-                          <Table.Cell>
-                            {highlightText(image.caruoselTitle)}
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="flex items-center">
-                              <Image
-                                src={`${SERVER_URL}${image.imagePath}`}
-                                alt={image.imagePath}
-                                width={50}
-                                height={20}
-                              />
-                              <Tooltip content="View Image" placement="bottom">
-                                <button
-                                  type="button"
-                                  className="admin-table-action"
-                                  aria-label="View image"
-                                  onClick={() => handleViewImage(image)}
-                                >
-                                  <HiOutlineEye aria-hidden="true" />
-                                </button>
-                              </Tooltip>
-                            </div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            {highlightText(image.caruoselLink)}
-                          </Table.Cell>
-                          <Table.Cell>
-                            {image.isActive ? (
-                              <Badge
-                                color="success"
-                                style={{ width: "fit-content" }}
-                              >
-                                {highlightText("Active")}
-                              </Badge>
-                            ) : (
-                              <Badge
-                                color="failure"
-                                style={{ width: "fit-content" }}
-                              >
-                                {highlightText("Inactive")}
-                              </Badge>
-                            )}
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div>
-                              <ToggleSwitch
-                                checked={image.isActive}
-                                onChange={() => {
-                                  setCurrentImageId(image.id);
-                                  setOpenModal(true);
-                                }}
-                              />
-                            </div>
-                          </Table.Cell>
-                          <Table.Cell>
-                            <div className="flex justify-right">
-                              <div>
-                                <Link
-                                  href={`/dashboard/carouselimage/updateCarouselImage/${image.id}`}
-                                  className="admin-table-action"
-                                  aria-label="Edit details"
-                                  title="Edit details"
-                                >
-                                  <HiOutlinePencilAlt aria-hidden="true" />
-                                </Link>
-                              </div>
-                            </div>
-                          </Table.Cell>
-                        </Table.Row>
-                      ))
-                    ) : (
-                      <Table.Row>
-                        <Table.Cell colSpan={6} className="text-center">
-                          No Items Found
-                        </Table.Cell>
-                      </Table.Row>
-                    )}
-                  </Table.Body>
-                )}
-              </Table>
-            </div>
-          </div>
+          <h2 id="slide-library-title">Slide library</h2>
+          {!loading && !loadError && <p role="status">{results.length} {query ? "matching " : ""}{results.length === 1 ? "slide" : "slides"}</p>}
         </div>
-        <div className="flex overflow-x-auto flex justify-end mt-4">
-          <Pagination
-            currentPage={visiblePage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-            showiconsq="true"
-          />
+        <div className={styles.libraryControls}>
+          {query && <button type="button" className={styles.secondary} onClick={() => { setSearchQuery(""); setPage(1); }}>Show all</button>}
+          <label>Sort by
+            <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
+              {sorting.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+            </select>
+          </label>
         </div>
-      </div>
+      </header>
 
-      <Modal show={isModalOpen} onClose={handleCloseModal}>
-        {selectedRow && (
-          <div className="bg-white p-8 rounded-lg shadow-md">
-            <button
-              className="absolute top-4 right-4 text-gray-500"
-              onClick={handleCloseModal}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-            <Image
-              src={`${SERVER_URL}${selectedRow.imagePath}`}
-              alt={selectedRow.imagePath}
-              width={1000}
-              height={600}
-            />
-          </div>
-        )}
+      {loading ? (
+        <div className={styles.empty}><Spinner aria-label="Loading slides" /></div>
+      ) : loadError ? (
+        <div className={styles.empty}>
+          <p role="alert">The slide library could not be loaded.</p>
+          <button type="button" className={styles.secondary} onClick={() => fetchData()}>Retry</button>
+        </div>
+      ) : visible.length ? (
+        <div className={styles.grid}>
+          {visible.map((slide) => {
+            const title = slide.caruoselTitle || "Untitled slide";
+            const active = slide.status === true;
+            return (
+              <article className={styles.card} key={slide.id}>
+                <button type="button" className={styles.cardImage} onClick={() => setPreview(slide)} aria-label={`Preview ${title}`}>
+                  <SlideImage key={slide.imagePath} slide={slide} />
+                  <span><MdOutlineVisibility aria-hidden="true" /> Preview</span>
+                </button>
+                <div className={styles.cardBody}>
+                  <h3>{title}</h3>
+                  {slide.caruoselDescription && <p className={styles.description}>{slide.caruoselDescription}</p>}
+                  {slide.caruoselLink && <p className={styles.destination} title={slide.caruoselLink}>{slide.caruoselLink}</p>}
+                </div>
+                <footer className={styles.cardActions}>
+                  <button type="button" role="switch" aria-label={`Active status for ${title}`} aria-checked={active}
+                    className={styles.status} onClick={() => { setStatusError(false); setStatusSlide(slide); }}>
+                    <span aria-hidden="true" /> {active ? "Active" : "Inactive"}
+                  </button>
+                  <Link className={styles.secondary} href={`/dashboard/carouselimage/updateCarouselImage/${slide.id}`} aria-label={`Edit ${title}`}>
+                    <MdOutlineEdit aria-hidden="true" /> Edit
+                  </Link>
+                </footer>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className={styles.empty}>
+          <MdOutlineImage aria-hidden="true" />
+          <strong>{query ? "No matching slides" : "No slides yet"}</strong>
+          <p>{query ? "Try another search or choose Show all." : "Choose Add slide to upload your first carousel image."}</p>
+        </div>
+      )}
+
+      {totalPages > 1 && <div className={styles.pagination}><Pagination currentPage={visiblePage} totalPages={totalPages} onPageChange={setPage} showIcons /></div>}
+
+      <Modal show={Boolean(preview)} onClose={() => setPreview(null)} size="3xl">
+        <Modal.Header>{preview?.caruoselTitle || "Slide preview"}</Modal.Header>
+        <Modal.Body>
+          {preview && <div className={styles.largePreview}><SlideImage slide={preview} large /></div>}
+        </Modal.Body>
       </Modal>
 
-      <Modal show={openModal} onClose={() => setOpenModal(false)}>
-        <Modal.Header>Update Confirmation</Modal.Header>
-        <Modal.Body>Are you sure you want to change the status?</Modal.Body>
+      <Modal show={Boolean(statusSlide)} onClose={() => { if (!updating) setStatusSlide(null); }}>
+        <Modal.Header>{statusSlide?.status === true ? "Deactivate slide?" : "Activate slide?"}</Modal.Header>
+        <Modal.Body>
+          <p>{statusSlide?.status === true ? "This slide will be hidden from the carousel." : "This slide will be visible in the carousel."}</p>
+          {statusError && <p className={styles.error} role="alert">Status could not be updated. Try again.</p>}
+        </Modal.Body>
         <Modal.Footer>
-          <Button onClick={handleImageChange} className="text-white">
-            Yes
-          </Button>
-          <Button
-            className="bg-red-600 text-gray-50"
-            onClick={() => setOpenModal(false)}
-          >
-            Cancel
-          </Button>
+          <Button disabled={updating} onClick={updateStatus}>{updating ? "Updating…" : "Confirm"}</Button>
+          <Button color="gray" disabled={updating} onClick={() => setStatusSlide(null)}>Cancel</Button>
         </Modal.Footer>
       </Modal>
-
-      <ToastContainer />
-    </div>
+    </section>
   );
 });
 
