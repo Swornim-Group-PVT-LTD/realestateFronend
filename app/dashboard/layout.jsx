@@ -11,7 +11,6 @@ const pageTitles = {
   productList: "Property listings",
   updataProduct: "Edit property",
   category: "Categories",
-  updateCatagory: "Edit category",
   updateSubCategoryList: "Edit subcategory",
   updateCarouselImage: "Edit carousel image",
   customerLead: "Customer leads",
