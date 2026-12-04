@@ -18,7 +18,9 @@ const sections = [
       ["Property listings", "/dashboard/products/productList", MdOutlineHomeWork, "/dashboard/products/updataProduct"],
       ["Add property", "/dashboard/products", MdOutlineAddBox],
       ["Categories", "/dashboard/category", MdOutlineCategory],
-      ["Carousel images", "/dashboard/carouselimage", MdOutlineImage],
+      ["Carousel images", "/dashboard/carouselimage", MdOutlineImage, null, [
+        ["Carousel list", "/dashboard/carouselimage/list", MdOutlineTableChart, "/dashboard/carouselimage/updateCarouselImage"],
+      ]],
     ],
   },
   {
@@ -27,8 +29,9 @@ const sections = [
       ["Customer leads", "/dashboard/customerLead", MdOutlinePeople],
       ["Applications", "/dashboard/application", MdOutlineDescription],
       ["Orders", "/dashboard/orderlist", MdOutlineShoppingBag],
-      ["Agents", "/dashboard/agent/agentList", MdOutlineSupportAgent, "/dashboard/agent/updateAgent"],
-      ["Add agent", "/dashboard/agent", MdOutlineAddBox],
+      ["Agents", "/dashboard/agent/agentList", MdOutlineSupportAgent, "/dashboard/agent/updateAgent", [
+        ["Add agent", "/dashboard/agent", MdOutlineAddBox],
+      ]],
     ],
   },
   {
@@ -42,6 +45,20 @@ const sections = [
 
 export default function Sidebar({ close, collapsed, toggleCollapsed }) {
   const pathname = usePathname();
+
+  function renderLink([label, href, Icon, updatePath, submenu]) {
+    const active = pathname === href ||
+      (updatePath && pathname.startsWith(`${updatePath}/`)) ||
+      (!submenu && !["/dashboard", "/dashboard/products", "/dashboard/agent"].includes(href) && pathname.startsWith(`${href}/`));
+
+    return (
+      <Link key={href} href={href} aria-label={label} title={collapsed ? label : undefined}
+        aria-current={active ? "page" : undefined} onClick={close}>
+        <span className="nav-icon"><Icon aria-hidden="true" /></span>
+        <span className="nav-label">{label}</span>
+      </Link>
+    );
+  }
 
   return (
     <>
@@ -65,30 +82,12 @@ export default function Sidebar({ close, collapsed, toggleCollapsed }) {
         {sections.map(({ title, items }) => (
           <div className="nav-group" key={title || "Overview"}>
             {title && <p>{title}</p>}
-            {items.map(([label, href, Icon, updatePath]) => {
-              const carousel = href === "/dashboard/carouselimage";
-              const carouselListActive = pathname === "/dashboard/carouselimage/list" ||
-                pathname.startsWith("/dashboard/carouselimage/updateCarouselImage/");
-              const active = pathname === href ||
-                (updatePath && pathname.startsWith(`${updatePath}/`)) ||
-                (!carousel && !["/dashboard", "/dashboard/products", "/dashboard/agent"].includes(href) && pathname.startsWith(`${href}/`));
-              return (
-                <Fragment key={href}>
-                  <Link href={href} aria-label={label} title={collapsed ? label : undefined} aria-current={active ? "page" : undefined} onClick={close}>
-                    <span className="nav-icon"><Icon aria-hidden="true" /></span><span className="nav-label">{label}</span>
-                  </Link>
-                  {carousel && (
-                    <div className="nav-submenu">
-                      <Link href="/dashboard/carouselimage/list" aria-label="Carousel list"
-                        title={collapsed ? "Carousel list" : undefined} aria-current={carouselListActive ? "page" : undefined} onClick={close}>
-                        <span className="nav-icon"><MdOutlineTableChart aria-hidden="true" /></span>
-                        <span className="nav-label">Carousel list</span>
-                      </Link>
-                    </div>
-                  )}
-                </Fragment>
-              );
-            })}
+            {items.map((item) => (
+              <Fragment key={item[1]}>
+                {renderLink(item)}
+                {item[4] && <div className="nav-submenu">{item[4].map(renderLink)}</div>}
+              </Fragment>
+            ))}
           </div>
         ))}
       </nav>
