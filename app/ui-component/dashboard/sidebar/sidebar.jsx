@@ -1,11 +1,12 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   MdMenu, MdOutlineApartment, MdOutlineDashboard, MdOutlineHomeWork, MdOutlineCategory,
   MdOutlinePeople, MdOutlineSupportAgent, MdOutlineDescription,
-  MdOutlineImage, MdOutlineShoppingBag, MdOutlinePerson, MdOutlineAddBox,
+  MdOutlineImage, MdOutlineTableChart, MdOutlineShoppingBag, MdOutlinePerson, MdOutlineAddBox,
 } from "react-icons/md";
 import Logout from "../../logout/logout";
 
@@ -65,13 +66,27 @@ export default function Sidebar({ close, collapsed, toggleCollapsed }) {
           <div className="nav-group" key={title || "Overview"}>
             {title && <p>{title}</p>}
             {items.map(([label, href, Icon, updatePath]) => {
+              const carousel = href === "/dashboard/carouselimage";
+              const carouselListActive = pathname === "/dashboard/carouselimage/list" ||
+                pathname.startsWith("/dashboard/carouselimage/updateCarouselImage/");
               const active = pathname === href ||
                 (updatePath && pathname.startsWith(`${updatePath}/`)) ||
-                (!["/dashboard", "/dashboard/products", "/dashboard/agent"].includes(href) && pathname.startsWith(`${href}/`));
+                (!carousel && !["/dashboard", "/dashboard/products", "/dashboard/agent"].includes(href) && pathname.startsWith(`${href}/`));
               return (
-                <Link key={href} href={href} aria-label={label} title={collapsed ? label : undefined} aria-current={active ? "page" : undefined} onClick={close}>
-                  <span className="nav-icon"><Icon aria-hidden="true" /></span><span className="nav-label">{label}</span>
-                </Link>
+                <Fragment key={href}>
+                  <Link href={href} aria-label={label} title={collapsed ? label : undefined} aria-current={active ? "page" : undefined} onClick={close}>
+                    <span className="nav-icon"><Icon aria-hidden="true" /></span><span className="nav-label">{label}</span>
+                  </Link>
+                  {carousel && (
+                    <div className="nav-submenu">
+                      <Link href="/dashboard/carouselimage/list" aria-label="Carousel list"
+                        title={collapsed ? "Carousel list" : undefined} aria-current={carouselListActive ? "page" : undefined} onClick={close}>
+                        <span className="nav-icon"><MdOutlineTableChart aria-hidden="true" /></span>
+                        <span className="nav-label">Carousel list</span>
+                      </Link>
+                    </div>
+                  )}
+                </Fragment>
               );
             })}
           </div>

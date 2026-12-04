@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MdAdd, MdCheck, MdClose, MdOutlineAddPhotoAlternate, MdOutlineCollections } from "react-icons/md";
 import apiFetch from "@/app/urlConfig/apiFetch";
@@ -127,10 +128,13 @@ export default function CarouselImage() {
             <p>Upload slides and manage which images appear in the carousel.</p>
           </div>
         </div>
-        <button ref={addButton} type="button" className="primary-action" onClick={addSlide}
+        <div className={styles.heroActions}>
+          <Link href="/dashboard/carouselimage/list" className={styles.heroLink}>Carousel list</Link>
+          <button ref={addButton} type="button" className="primary-action" onClick={addSlide}
           aria-expanded={slides.length > 0} aria-controls={slides.length ? "carousel-upload" : undefined} disabled={pending}>
-          <MdAdd aria-hidden="true" /> Add slide
-        </button>
+            <MdAdd aria-hidden="true" /> Add slide
+          </button>
+        </div>
       </header>
 
       {feedback && <p className={feedback.error ? styles.error : styles.success} role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
